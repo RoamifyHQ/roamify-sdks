@@ -69,7 +69,7 @@ $order = $roamify->orders->create([
 echo $order->getData()->getId(), ' ', $order->getData()->getStatus(), PHP_EOL;
 
 // 3. Generate the eSIM profile(s) for that order, then read usage.
-$esims = $roamify->esims->apply(['referenceId' => 'order-1001'])->getData(); // plain array
+$esims = $roamify->esims->provision(['referenceId' => 'order-1001'])->getData(); // plain array
 $usage = $roamify->esims->getUsage(['iccid' => $esims[0]['iccid']]);
 echo $usage->getData()->getRemainingData(), PHP_EOL;
 ```
@@ -77,30 +77,30 @@ echo $usage->getData()->getRemainingData(), PHP_EOL;
 Calls follow one shape: a path parameter is the first argument, query parameters are one array, a request body is
 the generated model (`Roamify\Model\...`) or a plain array (sent as it is), and per-call options (`['timeout' => 120]`)
 come last. Answers are the generated response models with the whole `{status, data, ...}` envelope, so top-level
-fields such as `pagination` stay reachable. Unknown fields in answers are ignored. `esims->apply` and `esims->list`
+fields such as `pagination` stay reachable. Unknown fields in answers are ignored. `esims->provision` and `esims->list`
 return `data` as plain JSON (arrays), because its shape depends on the request.
 
 ## Resources and methods
 
 | Resource | Method | HTTP | Returns |
 |---|---|---|---|
-| `health` | `$roamify->health->get()` | `GET /api/health` | `HealthResponse` |
+| `health` | `$roamify->health->check()` | `GET /api/health` | `HealthResponse` |
 | `esims` | `$roamify->esims->listCountries($query)` | `GET /api/esim/countries` | `EsimCountriesResponse` |
 | `esims` | `$roamify->esims->listPackages($query)` | `GET /api/esim/packages` | `EsimPackagesResponse` |
-| `esims` | `$roamify->esims->listCompatibleDevices()` | `GET /api/compatible-devices` | `CompatibleDevicesResponse` |
-| `esims` | `$roamify->esims->apply($body)` | `POST /api/esim/apply` | `ApplyEsimProfileResponse` |
+| `esims` | `$roamify->esims->listDevices()` | `GET /api/compatible-devices` | `CompatibleDevicesResponse` |
+| `esims` | `$roamify->esims->provision($body)` | `POST /api/esim/apply` | `ApplyEsimProfileResponse` |
 | `esims` | `$roamify->esims->get($query)` | `GET /api/esim` | `EsimResponse` |
 | `esims` | `$roamify->esims->list($query)` | `GET /api/esims` | `EsimsResponse` |
 | `esims` | `$roamify->esims->getUsage(['iccid' => ...])` | `GET /api/esim/usage` | `EsimUsageResponse` |
-| `esims` | `$roamify->esims->getUsageDetails(['iccid' => ...])` | `GET /api/esim/usage/details` | `EsimUsageDetailsResponse` |
-| `esims` | `$roamify->esims->listTopUpPackages(['iccid' => ...])` | `GET /api/esim/topup/packages` | `TopUpPackagesResponse` |
-| `esims` | `$roamify->esims->listHistory(['iccid' => ...])` | `GET /api/esim/history` | `EsimPackagesHistoryResponse` |
+| `esims` | `$roamify->esims->getUsageRecords(['iccid' => ...])` | `GET /api/esim/usage/details` | `EsimUsageDetailsResponse` |
+| `esims` | `$roamify->esims->listTopUps(['iccid' => ...])` | `GET /api/esim/topup/packages` | `TopUpPackagesResponse` |
+| `esims` | `$roamify->esims->listPackageHistory(['iccid' => ...])` | `GET /api/esim/history` | `EsimPackagesHistoryResponse` |
 | `esims` | `$roamify->esims->sendSms($body)` | `POST /api/esim/sms` | `SendEsimSmsResponse` |
-| `esims` | `$roamify->esims->createLink($body)` | `POST /api/esim/link` | `EsimLinkResponse` |
+| `esims` | `$roamify->esims->createInstallGuide($body)` | `POST /api/esim/link` | `EsimLinkResponse` |
 | `esims` | `$roamify->esims->listEvents($query)` | `GET /api/esim/events` | `EsimEvents` |
 | `orders` | `$roamify->orders->create($body)` | `POST /api/esim/order` | `EsimOrderResponse` |
 | `orders` | `$roamify->orders->createInstant($body)` | `POST /api/esim/order/instant` | `InstantEsimOrderResponse` |
-| `orders` | `$roamify->orders->createTopUp($body)` | `POST /api/esim/order/topup` | `EsimOrderResponse` |
+| `orders` | `$roamify->orders->topUp($body)` | `POST /api/esim/order/topup` | `EsimOrderResponse` |
 | `orders` | `$roamify->orders->get($query)` | `GET /api/esim/order` | `EsimOrderResponse` |
 | `orders` | `$roamify->orders->list($query)` | `GET /api/esim/orders` | `EsimOrdersResponse` |
 | `balance` | `$roamify->balance->get()` | `GET /api/balance` | `BalanceResponse` |
@@ -110,7 +110,7 @@ return `data` as plain JSON (arrays), because its shape depends on the request.
 | `vouchers` | `$roamify->vouchers->getByCode($code)` | `GET /api/esim/voucher/code/{code}` | `VoucherResponse` |
 | `vouchers` | `$roamify->vouchers->revoke($voucherId)` | `PUT /api/esim/voucher/{voucherId}/revoke` | `RevokeVoucherResponse` |
 | `refunds` | `$roamify->refunds->create($body)` | `POST /api/refund` | `CreateRefundResponse` |
-| `refunds` | `$roamify->refunds->createBulk($body)` | `POST /api/refund/bulk` | `BulkRefundResponse` |
+| `refunds` | `$roamify->refunds->createMany($body)` | `POST /api/refund/bulk` | `BulkRefundResponse` |
 | `refunds` | `$roamify->refunds->get($query)` | `GET /api/refund` | `RefundRequestResponse` |
 | `refunds` | `$roamify->refunds->list($query)` | `GET /api/refunds` | `RefundRequestsResponse` |
 | `refunds` | `$roamify->refunds->cancel($refundId)` | `PUT /api/refund/{refundId}/cancel` | `RefundRequestResponse` |
@@ -120,12 +120,12 @@ return `data` as plain JSON (arrays), because its shape depends on the request.
 | `insurance` | `$roamify->insurance->createOrder($body)` | `POST /api/insurance/order` | `InsuranceOrderResponse` |
 | `insurance` | `$roamify->insurance->getOrder($query)` | `GET /api/insurance/order` | `InsuranceOrderResponse` |
 | `insurance` | `$roamify->insurance->listOrders($query)` | `GET /api/insurance/orders` | `InsuranceOrdersResponse` |
-| `insurance` | `$roamify->insurance->apply($body)` | `POST /api/insurance/apply` | `InsurancePolicyResponse` |
+| `insurance` | `$roamify->insurance->issuePolicy($body)` | `POST /api/insurance/apply` | `InsurancePolicyResponse` |
 | `insurance` | `$roamify->insurance->getPolicy(['policyId' => ...])` | `GET /api/insurance/policy` | `InsurancePolicyResponse` |
 | `insurance` | `$roamify->insurance->listPolicies($query)` | `GET /api/insurance/policies` | `InsurancePoliciesResponse` |
-| `exchangeRates` | `$roamify->exchangeRates->listCurrencies()` | `GET /api/currencies` | `CurrenciesResponse` |
-| `exchangeRates` | `$roamify->exchangeRates->get($query)` | `GET /api/rates` | `ExchangeRatesResponse` |
-| `affiliate` | `$roamify->affiliate->listPackages($partnerSlug, $query)` | `GET /api/esim/{partnerSlug}/packages` | `AffiliatePackagesResponse` |
+| `rates` | `$roamify->rates->listCurrencies()` | `GET /api/currencies` | `CurrenciesResponse` |
+| `rates` | `$roamify->rates->get($query)` | `GET /api/rates` | `ExchangeRatesResponse` |
+| `affiliate` | `$roamify->affiliate->listLinks($partnerSlug, $query)` | `GET /api/esim/{partnerSlug}/packages` | `AffiliatePackagesResponse` |
 
 ## Errors
 
@@ -142,7 +142,7 @@ Every failure is a `Roamify\RoamifyException` (a `RuntimeException`):
 `getCode()` is PHP's integer code: the HTTP status, or `0` for a network error. The API answers in three forms:
 `{message, status: "failed"}`, `{message, status, code, ...}` on refunds, and `{error}` for validation errors and
 unexpected 500s. An unknown access token answers `404` ("API key not found"). The instant order's `400` carries a
-`recovery` object in `getBody()` when the order was created but needs a travel date: finish it with `esims->apply`.
+`recovery` object in `getBody()` when the order was created but needs a travel date: finish it with `esims->provision`.
 
 ```php
 try {

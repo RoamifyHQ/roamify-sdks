@@ -47,7 +47,7 @@ catalog = roamify.esims.list_packages(country_code="JP")
 ## What every SDK does
 
 - One client with nine resources: `health`, `esims`, `orders`, `balance`, `vouchers`, `refunds`,
-  `insurance`, `exchangeRates` and `affiliate` ([spec/names.json](spec/names.json) lists every method).
+  `insurance`, `rates` and `affiliate` ([spec/names.json](spec/names.json) lists every method).
 - Sends `Authorization: Bearer <token>` on every request.
 - Returns the API's whole answer as a typed model; unknown fields never break decoding.
 - Raises one error type with the HTTP `status`, `message`, refund `code` and the raw `body`.

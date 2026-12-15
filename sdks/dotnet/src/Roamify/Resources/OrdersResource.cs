@@ -56,7 +56,7 @@ namespace Roamify
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<EsimOrderResponse> CreateTopUpAsync(CreateTopUpOrderRequest body, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<EsimOrderResponse> TopUpAsync(CreateTopUpOrderRequest body, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<EsimOrderResponse>(HttpMethod.Post, "/api/esim/order/topup", null, RoamifyHttp.Require(body, nameof(body)), options, cancellationToken);
 
         /// <summary>Create top-up order (<c>POST /api/esim/order/topup</c>, operation <c>createTopUpOrder</c>).</summary>
@@ -64,7 +64,7 @@ namespace Roamify
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<EsimOrderResponse> CreateTopUpAsync(IDictionary<string, object?> body, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<EsimOrderResponse> TopUpAsync(IDictionary<string, object?> body, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<EsimOrderResponse>(HttpMethod.Post, "/api/esim/order/topup", null, RoamifyHttp.Require(body, nameof(body)), options, cancellationToken);
 
         /// <summary>Get eSIM order (<c>GET /api/esim/order</c>, operation <c>getEsimOrder</c>).</summary>

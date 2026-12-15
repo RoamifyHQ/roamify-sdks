@@ -5,7 +5,7 @@
 First release of `roamify`.
 
 - `Roamify` client with the resources `health`, `esims`, `orders`, `balance`, `vouchers`, `refunds`, `insurance`,
-  `exchange_rates` and `affiliate`, covering the 42 operations of the partner API.
+  `rates` and `affiliate`, covering the 42 operations of the partner API.
 - Production (default) and Development environments, `base_url` override, `ROAMIFY_API_KEY` default.
 - Bearer auth and `User-Agent: roamify-python/0.1.0` on every request.
 - One error type, `RoamifyError` (`status`, `message`, `code`, `body`, `headers`).

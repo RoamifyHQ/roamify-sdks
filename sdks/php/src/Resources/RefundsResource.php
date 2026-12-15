@@ -40,7 +40,7 @@ final class RefundsResource
      * @param array{timeout?: float|int} $options
      * @throws \Roamify\RoamifyException
      */
-    public function createBulk(\Roamify\Model\CreateBulkRefundRequest|array $body, array $options = []): \Roamify\Model\BulkRefundResponse
+    public function createMany(\Roamify\Model\CreateBulkRefundRequest|array $body, array $options = []): \Roamify\Model\BulkRefundResponse
     {
         return $this->transport->call([
             'api' => \Roamify\Api\RefundsApi::class,

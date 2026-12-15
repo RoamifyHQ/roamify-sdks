@@ -1,30 +1,34 @@
 {
   "$comment": "Client resource and method name for every operationId. Every SDK facade follows this table; tests check that each SDK covers all of it. Names are given in camelCase; each language converts them to its own convention.",
   "resources": {
-    "health": { "get": "getHealth" },
+    "health": {
+      "check": "getHealth"
+    },
     "esims": {
       "listCountries": "getEsimCountries",
       "listPackages": "getEsimPackages",
-      "listCompatibleDevices": "getCompatibleDevices",
-      "apply": "applyEsimProfile",
+      "listDevices": "getCompatibleDevices",
+      "provision": "applyEsimProfile",
       "get": "getEsim",
       "list": "listEsims",
       "getUsage": "getEsimUsage",
-      "getUsageDetails": "getEsimUsageDetails",
-      "listTopUpPackages": "getCompatibleTopUpPackages",
-      "listHistory": "getEsimPackagesHistory",
+      "getUsageRecords": "getEsimUsageDetails",
+      "listTopUps": "getCompatibleTopUpPackages",
+      "listPackageHistory": "getEsimPackagesHistory",
       "sendSms": "sendEsimSms",
-      "createLink": "createEsimLink",
+      "createInstallGuide": "createEsimLink",
       "listEvents": "getEsimEvents"
     },
     "orders": {
       "create": "createEsimOrder",
       "createInstant": "createInstantEsimOrder",
-      "createTopUp": "createTopUpOrder",
+      "topUp": "createTopUpOrder",
       "get": "getEsimOrder",
       "list": "listEsimOrders"
     },
-    "balance": { "get": "getBalance" },
+    "balance": {
+      "get": "getBalance"
+    },
     "vouchers": {
       "create": "createVouchers",
       "list": "listVouchers",
@@ -34,7 +38,7 @@
     },
     "refunds": {
       "create": "createRefundRequest",
-      "createBulk": "createBulkRefundRequests",
+      "createMany": "createBulkRefundRequests",
       "get": "getRefundRequest",
       "list": "listRefundRequests",
       "cancel": "cancelRefundRequest"
@@ -46,14 +50,16 @@
       "createOrder": "createInsuranceOrder",
       "getOrder": "getInsuranceOrder",
       "listOrders": "listInsuranceOrders",
-      "apply": "applyInsurance",
+      "issuePolicy": "applyInsurance",
       "getPolicy": "getInsurancePolicy",
       "listPolicies": "listInsurancePolicies"
     },
-    "exchangeRates": {
+    "rates": {
       "listCurrencies": "getCurrencies",
       "get": "getExchangeRates"
     },
-    "affiliate": { "listPackages": "getAffiliatePackages" }
+    "affiliate": {
+      "listLinks": "getAffiliatePackages"
+    }
   }
 }

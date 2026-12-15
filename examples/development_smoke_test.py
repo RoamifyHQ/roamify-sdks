@@ -10,10 +10,10 @@ from roamify import Roamify, RoamifyError
 roamify = Roamify(environment="development")
 
 checks = [
-    ("health.get", lambda: roamify.health.get()),
+    ("health.check", lambda: roamify.health.check()),
     ("esims.list_countries", lambda: roamify.esims.list_countries()),
     ("esims.list_packages JP", lambda: roamify.esims.list_packages(country_code="JP", page_size=5)),
-    ("esims.list_compatible_devices", lambda: roamify.esims.list_compatible_devices()),
+    ("esims.list_devices", lambda: roamify.esims.list_devices()),
     ("esims.list", lambda: roamify.esims.list(limit=5)),
     ("orders.list", lambda: roamify.orders.list(limit=5)),
     ("balance.get", lambda: roamify.balance.get()),
@@ -21,8 +21,8 @@ checks = [
     ("refunds.list", lambda: roamify.refunds.list(limit=5)),
     ("insurance.list_countries", lambda: roamify.insurance.list_countries()),
     ("insurance.list_orders", lambda: roamify.insurance.list_orders(limit=5)),
-    ("exchange_rates.list_currencies", lambda: roamify.exchange_rates.list_currencies()),
-    ("exchange_rates.get USD->EUR", lambda: roamify.exchange_rates.get(source="USD", target="EUR")),
+    ("rates.list_currencies", lambda: roamify.rates.list_currencies()),
+    ("rates.get USD->EUR", lambda: roamify.rates.get(source="USD", target="EUR")),
 ]
 
 failed = 0

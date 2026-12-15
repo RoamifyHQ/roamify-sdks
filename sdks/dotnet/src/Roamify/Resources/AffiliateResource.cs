@@ -19,13 +19,13 @@ namespace Roamify
             _http = http;
         }
 
-        /// <summary>Get affiliate links (<c>GET /api/esim/{partnerSlug}/packages</c>, operation <c>getAffiliatePackages</c>).</summary>
+        /// <summary>List packages with your affiliate referral links (<c>GET /api/esim/{partnerSlug}/packages</c>, operation <c>getAffiliatePackages</c>).</summary>
         /// <param name="partnerSlug">Your dedicated unique name, assigned when you are onboarded.</param>
         /// <param name="query">Query parameters.</param>
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<AffiliatePackagesResponse> ListPackagesAsync(string partnerSlug, AffiliateListPackagesQuery? query = null, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<AffiliatePackagesResponse> ListLinksAsync(string partnerSlug, AffiliateListLinksQuery? query = null, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<AffiliatePackagesResponse>(HttpMethod.Get, "/api/esim/" + RoamifyHttp.EscapePath(partnerSlug, nameof(partnerSlug)) + "/packages", query, null, options, cancellationToken);
     }
 }

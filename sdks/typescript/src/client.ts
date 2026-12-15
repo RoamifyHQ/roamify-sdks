@@ -138,8 +138,8 @@ export class Roamify {
   readonly refunds: RefundsResource;
   /** insurance: see the README for every method. */
   readonly insurance: InsuranceResource;
-  /** exchangeRates: see the README for every method. */
-  readonly exchangeRates: ExchangeRatesResource;
+  /** rates: see the README for every method. */
+  readonly rates: RatesResource;
   /** affiliate: see the README for every method. */
   readonly affiliate: AffiliateResource;
 
@@ -182,7 +182,7 @@ export class Roamify {
     this.vouchers = new VouchersResource(this);
     this.refunds = new RefundsResource(this);
     this.insurance = new InsuranceResource(this);
-    this.exchangeRates = new ExchangeRatesResource(this);
+    this.rates = new RatesResource(this);
     this.affiliate = new AffiliateResource(this);
   }
 
@@ -225,8 +225,8 @@ export class Roamify {
 export class HealthResource {
   constructor(private readonly client: Roamify) {}
 
-  /** Health check. `GET /api/health` (getHealth). */
-  get(options?: RequestOptions): Promise<HealthResponse> {
+  /** Check API health. `GET /api/health` (getHealth). */
+  check(options?: RequestOptions): Promise<HealthResponse> {
     return this.client._call(HealthApi, (api, init) => api.getHealth(init), options);
   }
 }
@@ -245,13 +245,13 @@ export class EsimsResource {
     return this.client._call(ESIMCatalogApi, (api, init) => api.getEsimPackages(query, init), options);
   }
 
-  /** Get eSIM compatible devices. `GET /api/compatible-devices` (getCompatibleDevices). */
-  listCompatibleDevices(options?: RequestOptions): Promise<CompatibleDevicesResponse> {
+  /** List devices that support eSIM. `GET /api/compatible-devices` (getCompatibleDevices). */
+  listDevices(options?: RequestOptions): Promise<CompatibleDevicesResponse> {
     return this.client._call(ESIMCatalogApi, (api, init) => api.getCompatibleDevices(init), options);
   }
 
-  /** Generate eSIM profile. `POST /api/esim/apply` (applyEsimProfile). */
-  apply(body: ApplyEsimProfileRequest, options?: RequestOptions): Promise<ApplyEsimProfileResponse> {
+  /** Provision an eSIM profile. `POST /api/esim/apply` (applyEsimProfile). */
+  provision(body: ApplyEsimProfileRequest, options?: RequestOptions): Promise<ApplyEsimProfileResponse> {
     return this.client._call(ESIMsApi, (api, init) => api.applyEsimProfile({ applyEsimProfileRequest: body }, init), options);
   }
 
@@ -270,18 +270,18 @@ export class EsimsResource {
     return this.client._call(ESIMsApi, (api, init) => api.getEsimUsage(query, init), options);
   }
 
-  /** Get eSIM usage details. `GET /api/esim/usage/details` (getEsimUsageDetails). */
-  getUsageDetails(query: GetEsimUsageDetailsRequest, options?: RequestOptions): Promise<EsimUsageDetailsResponse> {
+  /** Get an eSIM's detailed usage records. `GET /api/esim/usage/details` (getEsimUsageDetails). */
+  getUsageRecords(query: GetEsimUsageDetailsRequest, options?: RequestOptions): Promise<EsimUsageDetailsResponse> {
     return this.client._call(ESIMsApi, (api, init) => api.getEsimUsageDetails(query, init), options);
   }
 
-  /** Get eSIM compatible top-ups. `GET /api/esim/topup/packages` (getCompatibleTopUpPackages). */
-  listTopUpPackages(query: GetCompatibleTopUpPackagesRequest, options?: RequestOptions): Promise<TopUpPackagesResponse> {
+  /** List top-up packages for an eSIM. `GET /api/esim/topup/packages` (getCompatibleTopUpPackages). */
+  listTopUps(query: GetCompatibleTopUpPackagesRequest, options?: RequestOptions): Promise<TopUpPackagesResponse> {
     return this.client._call(ESIMsApi, (api, init) => api.getCompatibleTopUpPackages(query, init), options);
   }
 
-  /** Get eSIM packages history. `GET /api/esim/history` (getEsimPackagesHistory). */
-  listHistory(query: GetEsimPackagesHistoryRequest, options?: RequestOptions): Promise<EsimPackagesHistoryResponse> {
+  /** List an eSIM's package history. `GET /api/esim/history` (getEsimPackagesHistory). */
+  listPackageHistory(query: GetEsimPackagesHistoryRequest, options?: RequestOptions): Promise<EsimPackagesHistoryResponse> {
     return this.client._call(ESIMsApi, (api, init) => api.getEsimPackagesHistory(query, init), options);
   }
 
@@ -290,8 +290,8 @@ export class EsimsResource {
     return this.client._call(ESIMsApi, (api, init) => api.sendEsimSms({ sendEsimSmsRequest: body }, init), options);
   }
 
-  /** Generate eSIMs Link. `POST /api/esim/link` (createEsimLink). */
-  createLink(body: CreateEsimLinkRequest, options?: RequestOptions): Promise<EsimLinkResponse> {
+  /** Create a hosted installation guide link. `POST /api/esim/link` (createEsimLink). */
+  createInstallGuide(body: CreateEsimLinkRequest, options?: RequestOptions): Promise<EsimLinkResponse> {
     return this.client._call(ESIMsApi, (api, init) => api.createEsimLink({ createEsimLinkRequest: body }, init), options);
   }
 
@@ -315,8 +315,8 @@ export class OrdersResource {
     return this.client._call(OrdersApi, (api, init) => api.createInstantEsimOrder({ createEsimOrderRequest: body }, init), options);
   }
 
-  /** Create top-up order. `POST /api/esim/order/topup` (createTopUpOrder). */
-  createTopUp(body: CreateTopUpOrderRequest, options?: RequestOptions): Promise<EsimOrderResponse> {
+  /** Top up an existing eSIM. `POST /api/esim/order/topup` (createTopUpOrder). */
+  topUp(body: CreateTopUpOrderRequest, options?: RequestOptions): Promise<EsimOrderResponse> {
     return this.client._call(OrdersApi, (api, init) => api.createTopUpOrder({ createTopUpOrderRequest: body }, init), options);
   }
 
@@ -380,8 +380,8 @@ export class RefundsResource {
     return this.client._call(RefundsApi, (api, init) => api.createRefundRequest({ createRefundRequest: body }, init), options);
   }
 
-  /** Create refund requests in bulk. `POST /api/refund/bulk` (createBulkRefundRequests). */
-  createBulk(body: CreateBulkRefundRequest, options?: RequestOptions): Promise<BulkRefundResponse> {
+  /** Create many refund requests in one call. `POST /api/refund/bulk` (createBulkRefundRequests). */
+  createMany(body: CreateBulkRefundRequest, options?: RequestOptions): Promise<BulkRefundResponse> {
     return this.client._call(RefundsApi, (api, init) => api.createBulkRefundRequests({ createBulkRefundRequest: body }, init), options);
   }
 
@@ -435,8 +435,8 @@ export class InsuranceResource {
     return this.client._call(InsuranceApi, (api, init) => api.listInsuranceOrders(query, init), options);
   }
 
-  /** Apply insurance. `POST /api/insurance/apply` (applyInsurance). */
-  apply(body: ApplyInsuranceRequest, options?: RequestOptions): Promise<InsurancePolicyResponse> {
+  /** Issue a reserved insurance policy to a named traveller. `POST /api/insurance/apply` (applyInsurance). */
+  issuePolicy(body: ApplyInsuranceRequest, options?: RequestOptions): Promise<InsurancePolicyResponse> {
     return this.client._call(InsuranceApi, (api, init) => api.applyInsurance({ applyInsuranceRequest: body }, init), options);
   }
 
@@ -451,8 +451,8 @@ export class InsuranceResource {
   }
 }
 
-/** `client.exchangeRates` */
-export class ExchangeRatesResource {
+/** `client.rates` */
+export class RatesResource {
   constructor(private readonly client: Roamify) {}
 
   /** Get supported currencies. `GET /api/currencies` (getCurrencies). */
@@ -470,8 +470,8 @@ export class ExchangeRatesResource {
 export class AffiliateResource {
   constructor(private readonly client: Roamify) {}
 
-  /** Get affiliate links. `GET /api/esim/{partnerSlug}/packages` (getAffiliatePackages). */
-  listPackages(partnerSlug: string, query: Omit<GetAffiliatePackagesRequest, "partnerSlug"> = {}, options?: RequestOptions): Promise<AffiliatePackagesResponse> {
+  /** List packages with your affiliate referral links. `GET /api/esim/{partnerSlug}/packages` (getAffiliatePackages). */
+  listLinks(partnerSlug: string, query: Omit<GetAffiliatePackagesRequest, "partnerSlug"> = {}, options?: RequestOptions): Promise<AffiliatePackagesResponse> {
     return this.client._call(AffiliateApi, (api, init) => api.getAffiliatePackages({ partnerSlug, ...query }, init), options);
   }
 }

@@ -33,7 +33,7 @@ def test_usage_with_nulls_and_exchange_rates():
     usage = c.esims.get_usage(iccid="8988000000000000001")
     assert usage.data.remaining_data == 2048.5
     assert usage.data.allowed_sms is None
-    rates = c.exchange_rates.get(source="USD", target="EUR,JPY")
+    rates = c.rates.get(source="USD", target="EUR,JPY")
     assert [r.target for r in rates.data] == ["EUR", "JPY"]
     assert http.calls[1].url == "https://api.getroamify.com/api/rates?source=USD&target=EUR%2CJPY"
 

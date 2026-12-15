@@ -9,8 +9,8 @@ class HealthResource {
 
   final RoamifyHttp _http;
 
-  /// Health check (`GET /api/health`, operation `getHealth`).
-  Future<HealthResponse> get({Duration? timeout}) => _http.request(
+  /// Check API health (`GET /api/health`, operation `getHealth`).
+  Future<HealthResponse> check({Duration? timeout}) => _http.request(
         'GET',
         '/api/health',
         timeout: timeout,
@@ -18,7 +18,7 @@ class HealthResource {
       );
 }
 
-/// eSIM catalog, profiles, usage, top-up packages, SMS, links and events. Reached through [Roamify.esims].
+/// eSIM catalog, profiles, usage, top-up packages, SMS, installation guide links and events. Reached through [Roamify.esims].
 class EsimsResource {
   /// Used by [Roamify]; not meant to be created directly.
   EsimsResource(this._http);
@@ -82,17 +82,17 @@ class EsimsResource {
       );
 
   /// Get eSIM compatible devices (`GET /api/compatible-devices`, operation `getCompatibleDevices`).
-  Future<CompatibleDevicesResponse> listCompatibleDevices({Duration? timeout}) => _http.request(
+  Future<CompatibleDevicesResponse> listDevices({Duration? timeout}) => _http.request(
         'GET',
         '/api/compatible-devices',
         timeout: timeout,
         decode: CompatibleDevicesResponse.fromJson,
       );
 
-  /// Generate eSIM profile (`POST /api/esim/apply`, operation `applyEsimProfile`).
+  /// Provision an eSIM profile (`POST /api/esim/apply`, operation `applyEsimProfile`).
   ///
   /// [body]: a [ApplyEsimProfileRequest] or a JSON map with its fields.
-  Future<ApplyEsimProfileResponse> apply(Object body, {Duration? timeout}) => _http.request(
+  Future<ApplyEsimProfileResponse> provision(Object body, {Duration? timeout}) => _http.request(
         'POST',
         '/api/esim/apply',
         body: body,
@@ -148,7 +148,7 @@ class EsimsResource {
   /// Get eSIM usage details (`GET /api/esim/usage/details`, operation `getEsimUsageDetails`).
   ///
   /// [iccid]: Required. The ICCID of the eSIM.
-  Future<EsimUsageDetailsResponse> getUsageDetails({required String iccid, Duration? timeout}) => _http.request(
+  Future<EsimUsageDetailsResponse> getUsageRecords({required String iccid, Duration? timeout}) => _http.request(
         'GET',
         '/api/esim/usage/details',
         query: {
@@ -165,7 +165,7 @@ class EsimsResource {
   /// [gbs]: The amount of data in GB for which the eSIM package is valid.
   /// [isUnlimited]: The flag to indicate if the eSIM package is unlimited.
   /// [packageId]: The ID of the eSIM package.
-  Future<TopUpPackagesResponse> listTopUpPackages(
+  Future<TopUpPackagesResponse> listTopUps(
           {required String iccid, int? days, num? gbs, bool? isUnlimited, String? packageId, Duration? timeout}) =>
       _http.request(
         'GET',
@@ -184,7 +184,7 @@ class EsimsResource {
   /// Get eSIM packages history (`GET /api/esim/history`, operation `getEsimPackagesHistory`).
   ///
   /// [iccid]: Required. The ICCID of the eSIM.
-  Future<EsimPackagesHistoryResponse> listHistory({required String iccid, Duration? timeout}) => _http.request(
+  Future<EsimPackagesHistoryResponse> listPackageHistory({required String iccid, Duration? timeout}) => _http.request(
         'GET',
         '/api/esim/history',
         query: {
@@ -205,10 +205,10 @@ class EsimsResource {
         decode: SendEsimSmsResponse.fromJson,
       );
 
-  /// Generate eSIMs Link (`POST /api/esim/link`, operation `createEsimLink`).
+  /// Create a hosted installation guide link (`POST /api/esim/link`, operation `createEsimLink`).
   ///
   /// [body]: a [CreateEsimLinkRequest] or a JSON map with its fields.
-  Future<EsimLinkResponse> createLink(Object body, {Duration? timeout}) => _http.request(
+  Future<EsimLinkResponse> createInstallGuide(Object body, {Duration? timeout}) => _http.request(
         'POST',
         '/api/esim/link',
         body: body,
@@ -267,7 +267,7 @@ class OrdersResource {
   /// Create top-up order (`POST /api/esim/order/topup`, operation `createTopUpOrder`).
   ///
   /// [body]: a [CreateTopUpOrderRequest] or a JSON map with its fields.
-  Future<EsimOrderResponse> createTopUp(Object body, {Duration? timeout}) => _http.request(
+  Future<EsimOrderResponse> topUp(Object body, {Duration? timeout}) => _http.request(
         'POST',
         '/api/esim/order/topup',
         body: body,
@@ -413,7 +413,7 @@ class RefundsResource {
   /// Create refund requests in bulk (`POST /api/refund/bulk`, operation `createBulkRefundRequests`).
   ///
   /// [body]: a [CreateBulkRefundRequest] or a JSON map with its fields.
-  Future<BulkRefundResponse> createBulk(Object body, {Duration? timeout}) => _http.request(
+  Future<BulkRefundResponse> createMany(Object body, {Duration? timeout}) => _http.request(
         'POST',
         '/api/refund/bulk',
         body: body,
@@ -570,10 +570,10 @@ class InsuranceResource {
         decode: InsuranceOrdersResponse.fromJson,
       );
 
-  /// Apply insurance (`POST /api/insurance/apply`, operation `applyInsurance`).
+  /// Issue a reserved insurance policy to a named traveller (`POST /api/insurance/apply`, operation `applyInsurance`).
   ///
   /// [body]: a [ApplyInsuranceRequest] or a JSON map with its fields.
-  Future<InsurancePolicyResponse> apply(Object body, {Duration? timeout}) => _http.request(
+  Future<InsurancePolicyResponse> issuePolicy(Object body, {Duration? timeout}) => _http.request(
         'POST',
         '/api/insurance/apply',
         body: body,
@@ -613,10 +613,10 @@ class InsuranceResource {
       );
 }
 
-/// Currencies and exchange rates. Reached through [Roamify.exchangeRates].
-class ExchangeRatesResource {
+/// Currencies and exchange rates. Reached through [Roamify.rates].
+class RatesResource {
   /// Used by [Roamify]; not meant to be created directly.
-  ExchangeRatesResource(this._http);
+  RatesResource(this._http);
 
   final RoamifyHttp _http;
 
@@ -667,7 +667,7 @@ class AffiliateResource {
 
   final RoamifyHttp _http;
 
-  /// Get affiliate links (`GET /api/esim/{partnerSlug}/packages`, operation `getAffiliatePackages`).
+  /// List packages with your affiliate referral links (`GET /api/esim/{partnerSlug}/packages`, operation `getAffiliatePackages`).
   ///
   /// [partnerSlug]: Your dedicated unique name, assigned when you are onboarded.
   /// [countryCode]: Only destinations with this country code.
@@ -678,7 +678,7 @@ class AffiliateResource {
   /// [gbs]: Only packages with exactly this much data, in GB.
   /// [isUnlimited]: Send `true` to return only unlimited packages.
   /// [packageId]: Only the package with this ID.
-  Future<AffiliatePackagesResponse> listPackages(String partnerSlug,
+  Future<AffiliatePackagesResponse> listLinks(String partnerSlug,
           {String? countryCode,
           String? country,
           String? code,

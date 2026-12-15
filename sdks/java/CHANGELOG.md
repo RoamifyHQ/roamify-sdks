@@ -5,7 +5,7 @@
 First release.
 
 - `com.getroamify.sdk.Roamify` client (builder) with the `health()`, `esims()`, `orders()`, `balance()`, `vouchers()`,
-  `refunds()`, `insurance()`, `exchangeRates()` and `affiliate()` resources (42 operations), and one parameter object
+  `refunds()`, `insurance()`, `rates()` and `affiliate()` resources (42 operations), and one parameter object
   per call with query parameters.
 - Production (default) and development environments, `baseUrl` override, bearer auth, `timeout`, custom `HttpClient`.
 - `RoamifyException` with status, message, error code, body and headers.

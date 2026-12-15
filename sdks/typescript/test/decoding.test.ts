@@ -36,7 +36,7 @@ describe('decoding', () => {
     const usage = await c.esims.getUsage({ iccid: '8988000000000000001' });
     expect(usage.data?.remainingData).toBe(2048.5);
     expect(usage.data?.allowedSms).toBeNull();
-    const rates = await c.exchangeRates.get({ source: 'USD', target: 'EUR,JPY' });
+    const rates = await c.rates.get({ source: 'USD', target: 'EUR,JPY' });
     expect(rates.data?.map((r) => r.target)).toEqual(['EUR', 'JPY']);
     expect(f.calls[1].url).toBe('https://api.getroamify.com/api/rates?source=USD&target=EUR%2CJPY');
   });

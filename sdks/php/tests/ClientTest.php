@@ -73,7 +73,7 @@ final class ClientTest extends TestCase
         self::assertSame('roamify-php/0.1.0', $this->lastRequest()->getHeaderLine('User-Agent'));
 
         // Also on a public endpoint (the API ignores it there).
-        $health = $roamify->health->get();
+        $health = $roamify->health->check();
         self::assertSame('/api/health', $this->lastRequest()->getUri()->getPath());
         self::assertSame('Bearer test-key', $this->lastRequest()->getHeaderLine('Authorization'));
         self::assertSame('roamify-php/0.1.0', $this->lastRequest()->getHeaderLine('User-Agent'));
@@ -145,14 +145,14 @@ final class ClientTest extends TestCase
         self::assertSame('application/json', $this->lastRequest()->getHeaderLine('Content-Type'));
     }
 
-    public function testApplyAndListReturnDataAsPlainJson(): void
+    public function testProvisionAndListReturnDataAsPlainJson(): void
     {
         $roamify = $this->client([
             self::json(200, ['status' => 'success', 'data' => [['esimId' => 'e1', 'iccid' => '8988']]]),
             self::json(200, ['status' => 'success', 'data' => ['esims' => [['esimId' => 'e2']]]]),
         ]);
-        $applied = $roamify->esims->apply(['referenceId' => 'my-ref-1']);
-        self::assertSame([['esimId' => 'e1', 'iccid' => '8988']], $applied->getData());
+        $provisioned = $roamify->esims->provision(['referenceId' => 'my-ref-1']);
+        self::assertSame([['esimId' => 'e1', 'iccid' => '8988']], $provisioned->getData());
         $listed = $roamify->esims->list(['referenceId' => 'my-ref-1']);
         self::assertSame(['esims' => [['esimId' => 'e2']]], $listed->getData());
     }

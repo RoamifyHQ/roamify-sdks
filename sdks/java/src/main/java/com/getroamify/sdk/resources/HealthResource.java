@@ -17,12 +17,12 @@ public final class HealthResource {
     this.healthApi = new HealthApi(transport.apiClient());
   }
 
-  /** Health check. GET /api/health */
-  public HealthResponse get() {
-    return get(null);
+  /** Check API health. GET /api/health */
+  public HealthResponse check() {
+    return check(null);
   }
 
-  public HealthResponse get(RequestOptions options) {
+  public HealthResponse check(RequestOptions options) {
     return transport.call("getHealth", options, null, () -> healthApi.getHealth());
   }
 }

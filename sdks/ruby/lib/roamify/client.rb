@@ -28,7 +28,7 @@ module Roamify
     }.freeze
 
     attr_reader :base_url, :timeout, :retry_policy, :transport,
-                :health, :esims, :orders, :balance, :vouchers, :refunds, :insurance, :exchange_rates, :affiliate
+                :health, :esims, :orders, :balance, :vouchers, :refunds, :insurance, :rates, :affiliate
 
     # @param api_key [String, nil] the Partner Portal access token; defaults to ENV["ROAMIFY_API_KEY"]
     # @param environment [Symbol, String] :production (default) or :development
@@ -67,7 +67,7 @@ module Roamify
       @vouchers = Resources::Vouchers.new(self)
       @refunds = Resources::Refunds.new(self)
       @insurance = Resources::Insurance.new(self)
-      @exchange_rates = Resources::ExchangeRates.new(self)
+      @rates = Resources::Rates.new(self)
       @affiliate = Resources::Affiliate.new(self)
     end
 

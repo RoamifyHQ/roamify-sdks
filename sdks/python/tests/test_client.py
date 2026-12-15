@@ -66,7 +66,7 @@ def test_sends_bearer_auth_and_user_agent():
 def test_sends_bearer_auth_on_public_endpoints():
     http = FakeHttp()
     c = make_client(http)
-    c.health.get()
+    c.health.check()
     c.esims.list_countries()
     c.insurance.list_countries()
     for call in http.calls:
@@ -97,7 +97,7 @@ def test_snake_case_keywords_map_to_api_names():
     http = FakeHttp(reply(200, {"status": "success"}))
     c = make_client(http)
     c.esims.list_packages(country_code="JP", page_size=10, is_unlimited=False)
-    c.exchange_rates.get(source="USD", from_="2026-01-01T00:00:00Z", to="2026-01-07T00:00:00Z", interval="day")
+    c.rates.get(source="USD", from_="2026-01-01T00:00:00Z", to="2026-01-07T00:00:00Z", interval="day")
     assert http.calls[0].url.endswith("/api/esim/packages?pageSize=10&countryCode=JP&isUnlimited=false")
     assert "from=2026-01-01T00%3A00%3A00Z" in http.calls[1].url
 

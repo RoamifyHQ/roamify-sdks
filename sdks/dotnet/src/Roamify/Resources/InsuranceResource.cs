@@ -75,20 +75,20 @@ namespace Roamify
         public Task<InsuranceOrdersResponse> ListOrdersAsync(InsuranceListOrdersQuery? query = null, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<InsuranceOrdersResponse>(HttpMethod.Get, "/api/insurance/orders", query, null, options, cancellationToken);
 
-        /// <summary>Apply insurance (<c>POST /api/insurance/apply</c>, operation <c>applyInsurance</c>).</summary>
+        /// <summary>Issue a reserved insurance policy to a named traveller (<c>POST /api/insurance/apply</c>, operation <c>applyInsurance</c>).</summary>
         /// <param name="body">The request body as the generated model.</param>
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<InsurancePolicyResponse> ApplyAsync(ApplyInsuranceRequest body, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<InsurancePolicyResponse> IssuePolicyAsync(ApplyInsuranceRequest body, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<InsurancePolicyResponse>(HttpMethod.Post, "/api/insurance/apply", null, RoamifyHttp.Require(body, nameof(body)), options, cancellationToken);
 
-        /// <summary>Apply insurance (<c>POST /api/insurance/apply</c>, operation <c>applyInsurance</c>).</summary>
+        /// <summary>Issue a reserved insurance policy to a named traveller (<c>POST /api/insurance/apply</c>, operation <c>applyInsurance</c>).</summary>
         /// <param name="body">The request body as a plain JSON object with the fields of <see cref="ApplyInsuranceRequest"/>.</param>
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<InsurancePolicyResponse> ApplyAsync(IDictionary<string, object?> body, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<InsurancePolicyResponse> IssuePolicyAsync(IDictionary<string, object?> body, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<InsurancePolicyResponse>(HttpMethod.Post, "/api/insurance/apply", null, RoamifyHttp.Require(body, nameof(body)), options, cancellationToken);
 
         /// <summary>Get insurance policy (<c>GET /api/insurance/policy</c>, operation <c>getInsurancePolicy</c>).</summary>

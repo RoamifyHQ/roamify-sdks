@@ -12,8 +12,8 @@ import (
 // HealthResource holds the health operations. Use it as client.Health.
 type HealthResource struct{ c *Client }
 
-// Get calls GET /api/health (getHealth): Health check.
-func (r *HealthResource) Get(ctx context.Context, opts ...RequestOption) (*HealthResponse, error) {
+// Check calls GET /api/health (getHealth): Check API health.
+func (r *HealthResource) Check(ctx context.Context, opts ...RequestOption) (*HealthResponse, error) {
 	return call(ctx, r.c, http.MethodGet, opts, func(ctx context.Context) (*HealthResponse, *http.Response, error) {
 		req := r.c.api.HealthAPI.GetHealth(ctx)
 		return req.Execute()
@@ -107,16 +107,16 @@ func (r *EsimsResource) ListPackages(ctx context.Context, params *EsimsListPacka
 	})
 }
 
-// ListCompatibleDevices calls GET /api/compatible-devices (getCompatibleDevices): Get eSIM compatible devices.
-func (r *EsimsResource) ListCompatibleDevices(ctx context.Context, opts ...RequestOption) (*CompatibleDevicesResponse, error) {
+// ListDevices calls GET /api/compatible-devices (getCompatibleDevices): Get eSIM compatible devices.
+func (r *EsimsResource) ListDevices(ctx context.Context, opts ...RequestOption) (*CompatibleDevicesResponse, error) {
 	return call(ctx, r.c, http.MethodGet, opts, func(ctx context.Context) (*CompatibleDevicesResponse, *http.Response, error) {
 		req := r.c.api.ESIMCatalogAPI.GetCompatibleDevices(ctx)
 		return req.Execute()
 	})
 }
 
-// Apply calls POST /api/esim/apply (applyEsimProfile): Generate eSIM profile.
-func (r *EsimsResource) Apply(ctx context.Context, body ApplyEsimProfileRequest, opts ...RequestOption) (*ApplyEsimProfileResponse, error) {
+// Provision calls POST /api/esim/apply (applyEsimProfile): Provision an eSIM profile.
+func (r *EsimsResource) Provision(ctx context.Context, body ApplyEsimProfileRequest, opts ...RequestOption) (*ApplyEsimProfileResponse, error) {
 	return call(ctx, r.c, http.MethodPost, opts, func(ctx context.Context) (*ApplyEsimProfileResponse, *http.Response, error) {
 		req := r.c.api.ESIMsAPI.ApplyEsimProfile(ctx)
 		req = req.ApplyEsimProfileRequest(body)
@@ -198,14 +198,14 @@ func (r *EsimsResource) GetUsage(ctx context.Context, params *EsimsGetUsageParam
 	})
 }
 
-// EsimsGetUsageDetailsParams holds the query parameters of Esims.GetUsageDetails. A nil field is not sent.
-type EsimsGetUsageDetailsParams struct {
+// EsimsGetUsageRecordsParams holds the query parameters of Esims.GetUsageRecords. A nil field is not sent.
+type EsimsGetUsageRecordsParams struct {
 	// The ICCID of the eSIM. Required.
 	Iccid string `query:"iccid"`
 }
 
-// GetUsageDetails calls GET /api/esim/usage/details (getEsimUsageDetails): Get eSIM usage details.
-func (r *EsimsResource) GetUsageDetails(ctx context.Context, params *EsimsGetUsageDetailsParams, opts ...RequestOption) (*EsimUsageDetailsResponse, error) {
+// GetUsageRecords calls GET /api/esim/usage/details (getEsimUsageDetails): Get eSIM usage details.
+func (r *EsimsResource) GetUsageRecords(ctx context.Context, params *EsimsGetUsageRecordsParams, opts ...RequestOption) (*EsimUsageDetailsResponse, error) {
 	return call(ctx, r.c, http.MethodGet, opts, func(ctx context.Context) (*EsimUsageDetailsResponse, *http.Response, error) {
 		req := r.c.api.ESIMsAPI.GetEsimUsageDetails(ctx)
 		if params != nil {
@@ -215,8 +215,8 @@ func (r *EsimsResource) GetUsageDetails(ctx context.Context, params *EsimsGetUsa
 	})
 }
 
-// EsimsListTopUpPackagesParams holds the query parameters of Esims.ListTopUpPackages. A nil field is not sent.
-type EsimsListTopUpPackagesParams struct {
+// EsimsListTopUpsParams holds the query parameters of Esims.ListTopUps. A nil field is not sent.
+type EsimsListTopUpsParams struct {
 	// The ICCID of the eSIM. Required.
 	Iccid string `query:"iccid"`
 	// The number of days for which the eSIM package is valid.
@@ -229,9 +229,8 @@ type EsimsListTopUpPackagesParams struct {
 	PackageId *string `query:"packageId"`
 }
 
-// ListTopUpPackages calls GET /api/esim/topup/packages (getCompatibleTopUpPackages): Get eSIM compatible top-
-// ups.
-func (r *EsimsResource) ListTopUpPackages(ctx context.Context, params *EsimsListTopUpPackagesParams, opts ...RequestOption) (*TopUpPackagesResponse, error) {
+// ListTopUps calls GET /api/esim/topup/packages (getCompatibleTopUpPackages): Get eSIM compatible top-ups.
+func (r *EsimsResource) ListTopUps(ctx context.Context, params *EsimsListTopUpsParams, opts ...RequestOption) (*TopUpPackagesResponse, error) {
 	return call(ctx, r.c, http.MethodGet, opts, func(ctx context.Context) (*TopUpPackagesResponse, *http.Response, error) {
 		req := r.c.api.ESIMsAPI.GetCompatibleTopUpPackages(ctx)
 		if params != nil {
@@ -253,14 +252,14 @@ func (r *EsimsResource) ListTopUpPackages(ctx context.Context, params *EsimsList
 	})
 }
 
-// EsimsListHistoryParams holds the query parameters of Esims.ListHistory. A nil field is not sent.
-type EsimsListHistoryParams struct {
+// EsimsListPackageHistoryParams holds the query parameters of Esims.ListPackageHistory. A nil field is not sent.
+type EsimsListPackageHistoryParams struct {
 	// The ICCID of the eSIM. Required.
 	Iccid string `query:"iccid"`
 }
 
-// ListHistory calls GET /api/esim/history (getEsimPackagesHistory): Get eSIM packages history.
-func (r *EsimsResource) ListHistory(ctx context.Context, params *EsimsListHistoryParams, opts ...RequestOption) (*EsimPackagesHistoryResponse, error) {
+// ListPackageHistory calls GET /api/esim/history (getEsimPackagesHistory): Get eSIM packages history.
+func (r *EsimsResource) ListPackageHistory(ctx context.Context, params *EsimsListPackageHistoryParams, opts ...RequestOption) (*EsimPackagesHistoryResponse, error) {
 	return call(ctx, r.c, http.MethodGet, opts, func(ctx context.Context) (*EsimPackagesHistoryResponse, *http.Response, error) {
 		req := r.c.api.ESIMsAPI.GetEsimPackagesHistory(ctx)
 		if params != nil {
@@ -279,8 +278,8 @@ func (r *EsimsResource) SendSms(ctx context.Context, body SendEsimSmsRequest, op
 	})
 }
 
-// CreateLink calls POST /api/esim/link (createEsimLink): Generate eSIMs Link.
-func (r *EsimsResource) CreateLink(ctx context.Context, body CreateEsimLinkRequest, opts ...RequestOption) (*EsimLinkResponse, error) {
+// CreateInstallGuide calls POST /api/esim/link (createEsimLink): Create a hosted installation guide link.
+func (r *EsimsResource) CreateInstallGuide(ctx context.Context, body CreateEsimLinkRequest, opts ...RequestOption) (*EsimLinkResponse, error) {
 	return call(ctx, r.c, http.MethodPost, opts, func(ctx context.Context) (*EsimLinkResponse, *http.Response, error) {
 		req := r.c.api.ESIMsAPI.CreateEsimLink(ctx)
 		req = req.CreateEsimLinkRequest(body)
@@ -340,8 +339,8 @@ func (r *OrdersResource) CreateInstant(ctx context.Context, body CreateEsimOrder
 	})
 }
 
-// CreateTopUp calls POST /api/esim/order/topup (createTopUpOrder): Create top-up order.
-func (r *OrdersResource) CreateTopUp(ctx context.Context, body CreateTopUpOrderRequest, opts ...RequestOption) (*EsimOrderResponse, error) {
+// TopUp calls POST /api/esim/order/topup (createTopUpOrder): Create top-up order.
+func (r *OrdersResource) TopUp(ctx context.Context, body CreateTopUpOrderRequest, opts ...RequestOption) (*EsimOrderResponse, error) {
 	return call(ctx, r.c, http.MethodPost, opts, func(ctx context.Context) (*EsimOrderResponse, *http.Response, error) {
 		req := r.c.api.OrdersAPI.CreateTopUpOrder(ctx)
 		req = req.CreateTopUpOrderRequest(body)
@@ -493,8 +492,8 @@ func (r *RefundsResource) Create(ctx context.Context, body CreateRefundRequest, 
 	})
 }
 
-// CreateBulk calls POST /api/refund/bulk (createBulkRefundRequests): Create refund requests in bulk.
-func (r *RefundsResource) CreateBulk(ctx context.Context, body CreateBulkRefundRequest, opts ...RequestOption) (*BulkRefundResponse, error) {
+// CreateMany calls POST /api/refund/bulk (createBulkRefundRequests): Create refund requests in bulk.
+func (r *RefundsResource) CreateMany(ctx context.Context, body CreateBulkRefundRequest, opts ...RequestOption) (*BulkRefundResponse, error) {
 	return call(ctx, r.c, http.MethodPost, opts, func(ctx context.Context) (*BulkRefundResponse, *http.Response, error) {
 		req := r.c.api.RefundsAPI.CreateBulkRefundRequests(ctx)
 		req = req.CreateBulkRefundRequest(body)
@@ -718,8 +717,8 @@ func (r *InsuranceResource) ListOrders(ctx context.Context, params *InsuranceLis
 	})
 }
 
-// Apply calls POST /api/insurance/apply (applyInsurance): Apply insurance.
-func (r *InsuranceResource) Apply(ctx context.Context, body ApplyInsuranceRequest, opts ...RequestOption) (*InsurancePolicyResponse, error) {
+// IssuePolicy calls POST /api/insurance/apply (applyInsurance): Issue a reserved insurance policy to a named traveller.
+func (r *InsuranceResource) IssuePolicy(ctx context.Context, body ApplyInsuranceRequest, opts ...RequestOption) (*InsurancePolicyResponse, error) {
 	return call(ctx, r.c, http.MethodPost, opts, func(ctx context.Context) (*InsurancePolicyResponse, *http.Response, error) {
 		req := r.c.api.InsuranceAPI.ApplyInsurance(ctx)
 		req = req.ApplyInsuranceRequest(body)
@@ -774,19 +773,19 @@ func (r *InsuranceResource) ListPolicies(ctx context.Context, params *InsuranceL
 	})
 }
 
-// ExchangeRatesResource holds the exchangeRates operations. Use it as client.ExchangeRates.
-type ExchangeRatesResource struct{ c *Client }
+// RatesResource holds the rates operations. Use it as client.Rates.
+type RatesResource struct{ c *Client }
 
 // ListCurrencies calls GET /api/currencies (getCurrencies): Get supported currencies.
-func (r *ExchangeRatesResource) ListCurrencies(ctx context.Context, opts ...RequestOption) (*CurrenciesResponse, error) {
+func (r *RatesResource) ListCurrencies(ctx context.Context, opts ...RequestOption) (*CurrenciesResponse, error) {
 	return call(ctx, r.c, http.MethodGet, opts, func(ctx context.Context) (*CurrenciesResponse, *http.Response, error) {
 		req := r.c.api.ExchangeRatesAPI.GetCurrencies(ctx)
 		return req.Execute()
 	})
 }
 
-// ExchangeRatesGetParams holds the query parameters of ExchangeRates.Get. A nil field is not sent.
-type ExchangeRatesGetParams struct {
+// RatesGetParams holds the query parameters of Rates.Get. A nil field is not sent.
+type RatesGetParams struct {
 	// The source currency code. Optional: leave it out to get every currency. A comma-separated list (`USD,CAD`) is
 	// accepted.
 	Source *string `query:"source"`
@@ -808,7 +807,7 @@ type ExchangeRatesGetParams struct {
 }
 
 // Get calls GET /api/rates (getExchangeRates): Get exchange rates.
-func (r *ExchangeRatesResource) Get(ctx context.Context, params *ExchangeRatesGetParams, opts ...RequestOption) (*ExchangeRatesResponse, error) {
+func (r *RatesResource) Get(ctx context.Context, params *RatesGetParams, opts ...RequestOption) (*ExchangeRatesResponse, error) {
 	return call(ctx, r.c, http.MethodGet, opts, func(ctx context.Context) (*ExchangeRatesResponse, *http.Response, error) {
 		req := r.c.api.ExchangeRatesAPI.GetExchangeRates(ctx)
 		if params != nil {
@@ -838,8 +837,8 @@ func (r *ExchangeRatesResource) Get(ctx context.Context, params *ExchangeRatesGe
 // AffiliateResource holds the affiliate operations. Use it as client.Affiliate.
 type AffiliateResource struct{ c *Client }
 
-// AffiliateListPackagesParams holds the query parameters of Affiliate.ListPackages. A nil field is not sent.
-type AffiliateListPackagesParams struct {
+// AffiliateListLinksParams holds the query parameters of Affiliate.ListLinks. A nil field is not sent.
+type AffiliateListLinksParams struct {
 	// Only destinations with this country code.
 	CountryCode *string `query:"countryCode"`
 	// Alias of `countryCode` (affiliates have always sent the code here). Used only when `countryCode` is absent.
@@ -858,8 +857,9 @@ type AffiliateListPackagesParams struct {
 	PackageId *string `query:"packageId"`
 }
 
-// ListPackages calls GET /api/esim/{partnerSlug}/packages (getAffiliatePackages): Get affiliate links.
-func (r *AffiliateResource) ListPackages(ctx context.Context, partnerSlug string, params *AffiliateListPackagesParams, opts ...RequestOption) (*AffiliatePackagesResponse, error) {
+// ListLinks calls GET /api/esim/{partnerSlug}/packages (getAffiliatePackages): List packages with your affiliate
+// referral links.
+func (r *AffiliateResource) ListLinks(ctx context.Context, partnerSlug string, params *AffiliateListLinksParams, opts ...RequestOption) (*AffiliatePackagesResponse, error) {
 	return call(ctx, r.c, http.MethodGet, opts, func(ctx context.Context) (*AffiliatePackagesResponse, *http.Response, error) {
 		req := r.c.api.AffiliateAPI.GetAffiliatePackages(ctx, partnerSlug)
 		if params != nil {

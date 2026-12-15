@@ -5,7 +5,7 @@
 First release of `@roamify/sdk`.
 
 - `Roamify` client with the resources `health`, `esims`, `orders`, `balance`, `vouchers`, `refunds`, `insurance`,
-  `exchangeRates` and `affiliate`, covering the 42 operations of the partner API.
+  `rates` and `affiliate`, covering the 42 operations of the partner API.
 - Production (default) and Development environments, `baseUrl` override, `ROAMIFY_API_KEY` default.
 - Bearer auth and `User-Agent: roamify-typescript/0.1.0` on every request.
 - One error type, `RoamifyError` (`status`, `message`, `code`, `body`, `headers`).

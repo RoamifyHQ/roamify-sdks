@@ -69,7 +69,7 @@ describe('headers', () => {
   it('sends bearer auth on the public endpoints too', async () => {
     const f = fakeFetch(json(200, { status: 'success' }));
     const c = client(f.fetch);
-    await c.health.get();
+    await c.health.check();
     await c.esims.listCountries();
     await c.insurance.listCountries();
     for (const call of f.calls) {

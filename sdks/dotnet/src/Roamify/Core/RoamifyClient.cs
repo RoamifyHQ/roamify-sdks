@@ -80,7 +80,7 @@ namespace Roamify
             Vouchers = new VouchersResource(_http);
             Refunds = new RefundsResource(_http);
             Insurance = new InsuranceResource(_http);
-            ExchangeRates = new ExchangeRatesResource(_http);
+            Rates = new RatesResource(_http);
             Affiliate = new AffiliateResource(_http);
         }
 
@@ -112,7 +112,7 @@ namespace Roamify
         public InsuranceResource Insurance { get; }
 
         /// <summary>Currencies and exchange rates.</summary>
-        public ExchangeRatesResource ExchangeRates { get; }
+        public RatesResource Rates { get; }
 
         /// <summary>Affiliate package catalog.</summary>
         public AffiliateResource Affiliate { get; }

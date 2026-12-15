@@ -46,15 +46,15 @@ var environmentURLs = map[Environment]string{Production: ProductionURL, Developm
 //	client, err := roamify.New("") // reads ROAMIFY_API_KEY
 //	packages, err := client.Esims.ListPackages(ctx, &roamify.EsimsListPackagesParams{CountryCode: roamify.PtrString("JP")})
 type Client struct {
-	Health        *HealthResource
-	Esims         *EsimsResource
-	Orders        *OrdersResource
-	Balance       *BalanceResource
-	Vouchers      *VouchersResource
-	Refunds       *RefundsResource
-	Insurance     *InsuranceResource
-	ExchangeRates *ExchangeRatesResource
-	Affiliate     *AffiliateResource
+	Health    *HealthResource
+	Esims     *EsimsResource
+	Orders    *OrdersResource
+	Balance   *BalanceResource
+	Vouchers  *VouchersResource
+	Refunds   *RefundsResource
+	Insurance *InsuranceResource
+	Rates     *RatesResource
+	Affiliate *AffiliateResource
 
 	api        *APIClient
 	baseURL    string
@@ -164,7 +164,7 @@ func New(apiKey string, opts ...Option) (*Client, error) {
 	c.Vouchers = &VouchersResource{c}
 	c.Refunds = &RefundsResource{c}
 	c.Insurance = &InsuranceResource{c}
-	c.ExchangeRates = &ExchangeRatesResource{c}
+	c.Rates = &RatesResource{c}
 	c.Affiliate = &AffiliateResource{c}
 	return c, nil
 }

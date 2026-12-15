@@ -87,28 +87,28 @@ Console.WriteLine($"{usage.Data!.RemainingData} of {usage.Data.AllowedData} left
 - A request body is the generated model (`CreateEsimOrderRequest`) or a plain `IDictionary<string, object?>`.
 - Per-call options come last: `roamify.Balance.GetAsync(ct, new RequestOptions { Timeout = TimeSpan.FromSeconds(120) })`.
 - The answer is the whole generated response model (`{status, data, ...}`), so top-level fields such as `Pagination` stay reachable.
-  Unknown fields are ignored. `Esims.ApplyAsync` and `Esims.ListAsync` return `Data` as a `JsonElement`, because its shape depends on the input
+  Unknown fields are ignored. `Esims.ProvisionAsync` and `Esims.ListAsync` return `Data` as a `JsonElement`, because its shape depends on the input
   (one eSIM or an array; an array or `{esims}`).
 
 | Resource | Method | HTTP | What it does |
 |---|---|---|---|
-| `Health` | `GetAsync()` | `GET /api/health` | Health check |
+| `Health` | `CheckAsync()` | `GET /api/health` | Check API health |
 | `Esims` | `ListCountriesAsync(query?)` | `GET /api/esim/countries` | Get eSIM supported countries |
 |  | `ListPackagesAsync(query?)` | `GET /api/esim/packages` | Get eSIM packages |
-|  | `ListCompatibleDevicesAsync()` | `GET /api/compatible-devices` | Get eSIM compatible devices |
-|  | `ApplyAsync(body)` | `POST /api/esim/apply` | Generate eSIM profile |
+|  | `ListDevicesAsync()` | `GET /api/compatible-devices` | Get eSIM compatible devices |
+|  | `ProvisionAsync(body)` | `POST /api/esim/apply` | Provision an eSIM profile |
 |  | `GetAsync(query?)` | `GET /api/esim` | Get eSIM by ICCID or eSIM ID |
 |  | `ListAsync(query?)` | `GET /api/esims` | Get eSIMs list |
 |  | `GetUsageAsync(query)` | `GET /api/esim/usage` | Get eSIM usage |
-|  | `GetUsageDetailsAsync(query)` | `GET /api/esim/usage/details` | Get eSIM usage details |
-|  | `ListTopUpPackagesAsync(query)` | `GET /api/esim/topup/packages` | Get eSIM compatible top-ups |
-|  | `ListHistoryAsync(query)` | `GET /api/esim/history` | Get eSIM packages history |
+|  | `GetUsageRecordsAsync(query)` | `GET /api/esim/usage/details` | Get eSIM usage details |
+|  | `ListTopUpsAsync(query)` | `GET /api/esim/topup/packages` | Get eSIM compatible top-ups |
+|  | `ListPackageHistoryAsync(query)` | `GET /api/esim/history` | Get eSIM packages history |
 |  | `SendSmsAsync(body)` | `POST /api/esim/sms` | Send SMS |
-|  | `CreateLinkAsync(body)` | `POST /api/esim/link` | Generate eSIMs Link |
+|  | `CreateInstallGuideAsync(body)` | `POST /api/esim/link` | Create a hosted installation guide link |
 |  | `ListEventsAsync(query?)` | `GET /api/esim/events` | Get eSIM events |
 | `Orders` | `CreateAsync(body)` | `POST /api/esim/order` | Create eSIM order |
 |  | `CreateInstantAsync(body)` | `POST /api/esim/order/instant` | Create instant eSIM order |
-|  | `CreateTopUpAsync(body)` | `POST /api/esim/order/topup` | Create top-up order |
+|  | `TopUpAsync(body)` | `POST /api/esim/order/topup` | Create top-up order |
 |  | `GetAsync(query?)` | `GET /api/esim/order` | Get eSIM order |
 |  | `ListAsync(query?)` | `GET /api/esim/orders` | Get eSIM orders |
 | `Balance` | `GetAsync()` | `GET /api/balance` | Get account balance |
@@ -118,7 +118,7 @@ Console.WriteLine($"{usage.Data!.RemainingData} of {usage.Data.AllowedData} left
 |  | `GetByCodeAsync(code)` | `GET /api/esim/voucher/code/{code}` | Get voucher by code |
 |  | `RevokeAsync(voucherId)` | `PUT /api/esim/voucher/{voucherId}/revoke` | Revoke voucher |
 | `Refunds` | `CreateAsync(body)` | `POST /api/refund` | Create a refund request |
-|  | `CreateBulkAsync(body)` | `POST /api/refund/bulk` | Create refund requests in bulk |
+|  | `CreateManyAsync(body)` | `POST /api/refund/bulk` | Create refund requests in bulk |
 |  | `GetAsync(query?)` | `GET /api/refund` | Get a refund request |
 |  | `ListAsync(query?)` | `GET /api/refunds` | List refund requests |
 |  | `CancelAsync(refundId)` | `PUT /api/refund/{refundId}/cancel` | Cancel a refund request |
@@ -128,12 +128,12 @@ Console.WriteLine($"{usage.Data!.RemainingData} of {usage.Data.AllowedData} left
 |  | `CreateOrderAsync(body)` | `POST /api/insurance/order` | Create insurance order |
 |  | `GetOrderAsync(query?)` | `GET /api/insurance/order` | Get insurance order |
 |  | `ListOrdersAsync(query?)` | `GET /api/insurance/orders` | Get insurance orders |
-|  | `ApplyAsync(body)` | `POST /api/insurance/apply` | Apply insurance |
+|  | `IssuePolicyAsync(body)` | `POST /api/insurance/apply` | Issue a reserved insurance policy to a named traveller |
 |  | `GetPolicyAsync(query)` | `GET /api/insurance/policy` | Get insurance policy |
 |  | `ListPoliciesAsync(query?)` | `GET /api/insurance/policies` | Get insurance policies |
-| `ExchangeRates` | `ListCurrenciesAsync()` | `GET /api/currencies` | Get supported currencies |
+| `Rates` | `ListCurrenciesAsync()` | `GET /api/currencies` | Get supported currencies |
 |  | `GetAsync(query?)` | `GET /api/rates` | Get exchange rates |
-| `Affiliate` | `ListPackagesAsync(partnerSlug, query?)` | `GET /api/esim/{partnerSlug}/packages` | Get affiliate links |
+| `Affiliate` | `ListLinksAsync(partnerSlug, query?)` | `GET /api/esim/{partnerSlug}/packages` | List packages with your affiliate referral links |
 
 ## Errors
 

@@ -104,7 +104,7 @@ public class ClientTests
         using (client)
         {
             await client.Balance.GetAsync();
-            await client.Health.GetAsync(); // public endpoint: the key is sent anyway
+            await client.Health.CheckAsync(); // public endpoint: the key is sent anyway
         }
 
         foreach (var request in handler.Requests)

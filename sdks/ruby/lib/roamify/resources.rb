@@ -85,8 +85,8 @@ module Roamify
 
     # client.health
     class Health < Resource
-      # GET /api/health (getHealth): Health check.
-      operation :get, :get, "/api/health", :HealthResponse
+      # GET /api/health (getHealth): Check API health.
+      operation :check, :get, "/api/health", :HealthResponse
     end
 
     # client.esims
@@ -96,9 +96,9 @@ module Roamify
       # GET /api/esim/packages (getEsimPackages): Get eSIM packages.
       operation :list_packages, :get, "/api/esim/packages", :EsimPackagesResponse, query: %w[page pageSize country countryCode code geography days gbs isUnlimited packageId]
       # GET /api/compatible-devices (getCompatibleDevices): Get eSIM compatible devices.
-      operation :list_compatible_devices, :get, "/api/compatible-devices", :CompatibleDevicesResponse
-      # POST /api/esim/apply (applyEsimProfile): Generate eSIM profile.
-      operation :apply, :post, "/api/esim/apply", :ApplyEsimProfileResponse, body: :ApplyEsimProfileRequest
+      operation :list_devices, :get, "/api/compatible-devices", :CompatibleDevicesResponse
+      # POST /api/esim/apply (applyEsimProfile): Provision an eSIM profile.
+      operation :provision, :post, "/api/esim/apply", :ApplyEsimProfileResponse, body: :ApplyEsimProfileRequest
       # GET /api/esim (getEsim): Get eSIM by ICCID or eSIM ID.
       operation :get, :get, "/api/esim", :EsimResponse, query: %w[iccid esimId]
       # GET /api/esims (listEsims): Get eSIMs list.
@@ -106,15 +106,15 @@ module Roamify
       # GET /api/esim/usage (getEsimUsage): Get eSIM usage.
       operation :get_usage, :get, "/api/esim/usage", :EsimUsageResponse, query: %w[iccid], required: %w[iccid]
       # GET /api/esim/usage/details (getEsimUsageDetails): Get eSIM usage details.
-      operation :get_usage_details, :get, "/api/esim/usage/details", :EsimUsageDetailsResponse, query: %w[iccid], required: %w[iccid]
+      operation :get_usage_records, :get, "/api/esim/usage/details", :EsimUsageDetailsResponse, query: %w[iccid], required: %w[iccid]
       # GET /api/esim/topup/packages (getCompatibleTopUpPackages): Get eSIM compatible top-ups.
-      operation :list_top_up_packages, :get, "/api/esim/topup/packages", :TopUpPackagesResponse, query: %w[iccid days gbs isUnlimited packageId], required: %w[iccid]
+      operation :list_top_ups, :get, "/api/esim/topup/packages", :TopUpPackagesResponse, query: %w[iccid days gbs isUnlimited packageId], required: %w[iccid]
       # GET /api/esim/history (getEsimPackagesHistory): Get eSIM packages history.
-      operation :list_history, :get, "/api/esim/history", :EsimPackagesHistoryResponse, query: %w[iccid], required: %w[iccid]
+      operation :list_package_history, :get, "/api/esim/history", :EsimPackagesHistoryResponse, query: %w[iccid], required: %w[iccid]
       # POST /api/esim/sms (sendEsimSms): Send SMS.
       operation :send_sms, :post, "/api/esim/sms", :SendEsimSmsResponse, body: :SendEsimSmsRequest
-      # POST /api/esim/link (createEsimLink): Generate eSIMs Link.
-      operation :create_link, :post, "/api/esim/link", :EsimLinkResponse, body: :CreateEsimLinkRequest
+      # POST /api/esim/link (createEsimLink): Create a hosted installation guide link.
+      operation :create_install_guide, :post, "/api/esim/link", :EsimLinkResponse, body: :CreateEsimLinkRequest
       # GET /api/esim/events (getEsimEvents): Get eSIM events.
       operation :list_events, :get, "/api/esim/events", :EsimEvents, query: %w[iccid esimId referenceId]
     end
@@ -126,7 +126,7 @@ module Roamify
       # POST /api/esim/order/instant (createInstantEsimOrder): Create instant eSIM order.
       operation :create_instant, :post, "/api/esim/order/instant", :InstantEsimOrderResponse, body: :CreateEsimOrderRequest
       # POST /api/esim/order/topup (createTopUpOrder): Create top-up order.
-      operation :create_top_up, :post, "/api/esim/order/topup", :EsimOrderResponse, body: :CreateTopUpOrderRequest
+      operation :top_up, :post, "/api/esim/order/topup", :EsimOrderResponse, body: :CreateTopUpOrderRequest
       # GET /api/esim/order (getEsimOrder): Get eSIM order.
       operation :get, :get, "/api/esim/order", :EsimOrderResponse, query: %w[orderId referenceId]
       # GET /api/esim/orders (listEsimOrders): Get eSIM orders.
@@ -158,7 +158,7 @@ module Roamify
       # POST /api/refund (createRefundRequest): Create a refund request.
       operation :create, :post, "/api/refund", :CreateRefundResponse, body: :CreateRefundRequest
       # POST /api/refund/bulk (createBulkRefundRequests): Create refund requests in bulk.
-      operation :create_bulk, :post, "/api/refund/bulk", :BulkRefundResponse, body: :CreateBulkRefundRequest
+      operation :create_many, :post, "/api/refund/bulk", :BulkRefundResponse, body: :CreateBulkRefundRequest
       # GET /api/refund (getRefundRequest): Get a refund request.
       operation :get, :get, "/api/refund", :RefundRequestResponse, query: %w[refundId esimId iccid]
       # GET /api/refunds (listRefundRequests): List refund requests.
@@ -181,16 +181,16 @@ module Roamify
       operation :get_order, :get, "/api/insurance/order", :InsuranceOrderResponse, query: %w[orderId referenceId]
       # GET /api/insurance/orders (listInsuranceOrders): Get insurance orders.
       operation :list_orders, :get, "/api/insurance/orders", :InsuranceOrdersResponse, query: %w[status limit]
-      # POST /api/insurance/apply (applyInsurance): Apply insurance.
-      operation :apply, :post, "/api/insurance/apply", :InsurancePolicyResponse, body: :ApplyInsuranceRequest
+      # POST /api/insurance/apply (applyInsurance): Issue a reserved insurance policy to a named traveller.
+      operation :issue_policy, :post, "/api/insurance/apply", :InsurancePolicyResponse, body: :ApplyInsuranceRequest
       # GET /api/insurance/policy (getInsurancePolicy): Get insurance policy.
       operation :get_policy, :get, "/api/insurance/policy", :InsurancePolicyResponse, query: %w[policyId], required: %w[policyId]
       # GET /api/insurance/policies (listInsurancePolicies): Get insurance policies.
       operation :list_policies, :get, "/api/insurance/policies", :InsurancePoliciesResponse, query: %w[orderId status limit]
     end
 
-    # client.exchange_rates
-    class ExchangeRates < Resource
+    # client.rates
+    class Rates < Resource
       # GET /api/currencies (getCurrencies): Get supported currencies.
       operation :list_currencies, :get, "/api/currencies", :CurrenciesResponse
       # GET /api/rates (getExchangeRates): Get exchange rates.
@@ -199,8 +199,8 @@ module Roamify
 
     # client.affiliate
     class Affiliate < Resource
-      # GET /api/esim/{partnerSlug}/packages (getAffiliatePackages): Get affiliate links.
-      operation :list_packages, :get, "/api/esim/{partnerSlug}/packages", :AffiliatePackagesResponse, query: %w[countryCode country code geography days gbs isUnlimited packageId]
+      # GET /api/esim/{partnerSlug}/packages (getAffiliatePackages): List packages with your affiliate referral links.
+      operation :list_links, :get, "/api/esim/{partnerSlug}/packages", :AffiliatePackagesResponse, query: %w[countryCode country code geography days gbs isUnlimited packageId]
     end
   end
 end

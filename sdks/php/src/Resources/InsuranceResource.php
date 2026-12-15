@@ -119,13 +119,13 @@ final class InsuranceResource
     }
 
     /**
-     * Apply insurance. POST /api/insurance/apply
+     * Issue a reserved insurance policy to a named traveller. POST /api/insurance/apply
      *
      * @param \Roamify\Model\ApplyInsuranceRequest|array $body the model, or an array with the API's field names
      * @param array{timeout?: float|int} $options
      * @throws \Roamify\RoamifyException
      */
-    public function apply(\Roamify\Model\ApplyInsuranceRequest|array $body, array $options = []): \Roamify\Model\InsurancePolicyResponse
+    public function issuePolicy(\Roamify\Model\ApplyInsuranceRequest|array $body, array $options = []): \Roamify\Model\InsurancePolicyResponse
     {
         return $this->transport->call([
             'api' => \Roamify\Api\InsuranceApi::class,

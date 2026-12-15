@@ -27,10 +27,10 @@ downloads it to `.cache/` when unset). Hand-written files are listed in each SDK
 1. **Entry point.** One client class per language, named `Roamify` (or `RoamifyClient` where the language
    makes `Roamify` the package/namespace name). It holds one resource object per key of
    `spec/names.json` (`health`, `esims`, `orders`, `balance`, `vouchers`, `refunds`, `insurance`,
-   `exchangeRates`, `affiliate`), each with the methods listed there and nothing else. Names follow the
-   language: camelCase (TypeScript, Java, Dart, PHP), snake_case (Python, Ruby: `exchange_rates`,
-   `list_top_up_packages`), PascalCase (Go: `client.ExchangeRates.ListCurrencies(ctx, ...)`; .NET:
-   `client.ExchangeRates.ListCurrenciesAsync(...)`).
+   `rates`, `affiliate`), each with the methods listed there and nothing else. Names follow the
+   language: camelCase (TypeScript, Java, Dart, PHP), snake_case (Python, Ruby: `rates`,
+   `list_top_ups`), PascalCase (Go: `client.Rates.ListCurrencies(ctx, ...)`; .NET:
+   `client.Rates.ListCurrenciesAsync(...)`).
 2. **Options.**
    - `apiKey`: the Partner Portal access token. Default: the `ROAMIFY_API_KEY` environment variable.
      Missing key: the constructor fails with a clear message.
@@ -49,7 +49,7 @@ downloads it to `.cache/` when unset). Hand-written files are listed in each SDK
    or as a plain map/dict/hash/array. Per-call options (timeout) come last where cheap to support.
 5. **Answers.** The generated response model (the whole `{status, data, ...}` envelope; nothing is
    unwrapped, so top-level fields like `pagination` stay reachable). Unknown fields in responses must
-   never fail decoding. `esims.apply` and `esims.list` return `data` as plain JSON (see build_spec.py).
+   never fail decoding. `esims.provision` and `esims.list` return `data` as plain JSON (see build_spec.py).
 6. **Errors.** Any non-2xx answer raises/returns one error type, `RoamifyError` (Go: `*roamify.Error`,
    .NET/PHP/Dart: `RoamifyException`), carrying:
    - `status` (HTTP status; null/0 for network errors, with the original error as cause),

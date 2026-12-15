@@ -16,14 +16,14 @@ final class AffiliateResource
     }
 
     /**
-     * Get affiliate links. GET /api/esim/{partnerSlug}/packages
+     * List packages with your affiliate referral links. GET /api/esim/{partnerSlug}/packages
      *
      * @param string $partnerSlug
      * @param array{countryCode?: string, country?: string, code?: string, geography?: string, days?: int, gbs?: float|int, isUnlimited?: bool, packageId?: string} $query
      * @param array{timeout?: float|int} $options
      * @throws \Roamify\RoamifyException
      */
-    public function listPackages(string $partnerSlug, array $query = [], array $options = []): \Roamify\Model\AffiliatePackagesResponse
+    public function listLinks(string $partnerSlug, array $query = [], array $options = []): \Roamify\Model\AffiliatePackagesResponse
     {
         return $this->transport->call([
             'api' => \Roamify\Api\AffiliateApi::class,

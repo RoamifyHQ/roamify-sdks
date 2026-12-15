@@ -72,7 +72,7 @@ void main() {
       ..respond(200, '{}')
       ..respond(200, '{"status":"success","data":"2026-12-15T00:00:00.000Z"}');
     await t.roamify.balance.get();
-    await t.roamify.health.get();
+    await t.roamify.health.check();
     for (final request in t.server.requests) {
       expect(request.headers['Authorization'], 'Bearer $testKey');
       expect(request.headers['User-Agent'], 'roamify-dart/0.1.0');
@@ -166,10 +166,10 @@ void main() {
       expect(order.data!.items.single.esimId, 'b06036c5');
     });
 
-    test('apply returns data as plain JSON', () async {
+    test('provision returns data as plain JSON', () async {
       final t = makeClient();
       t.server.respond(200, '{"status":"success","data":[{"id":"e1","iccid":"894000000000029365","newField":1}]}');
-      final result = await t.roamify.esims.apply(ApplyEsimProfileRequest(referenceId: 'my-ref-1'));
+      final result = await t.roamify.esims.provision(ApplyEsimProfileRequest(referenceId: 'my-ref-1'));
       expect(jsonDecode(t.server.requests.single.body), {'referenceId': 'my-ref-1'});
       expect(result.data, isA<List<dynamic>>());
       expect((result.data as List).first['iccid'], '894000000000029365');
@@ -184,7 +184,7 @@ void main() {
             headers: {'content-type': 'application/json'}));
       final usage = await t.roamify.esims.getUsage(iccid: '894000000000029365');
       expect(usage.data!.remainingData, 0.25);
-      final currencies = await t.roamify.exchangeRates.listCurrencies();
+      final currencies = await t.roamify.rates.listCurrencies();
       expect(currencies.data.single.name, 'Japanese yen ¥');
     });
 

@@ -113,8 +113,8 @@ namespace Roamify
         }
     }
 
-    /// <summary>Query parameters of <see cref="EsimsResource.GetUsageDetailsAsync"/> (<c>GET /api/esim/usage/details</c>).</summary>
-    public sealed class EsimsGetUsageDetailsQuery : RoamifyQuery
+    /// <summary>Query parameters of <see cref="EsimsResource.GetUsageRecordsAsync"/> (<c>GET /api/esim/usage/details</c>).</summary>
+    public sealed class EsimsGetUsageRecordsQuery : RoamifyQuery
     {
         /// <summary>Required. The ICCID of the eSIM.</summary>
         public string? Iccid { get; set; }
@@ -125,8 +125,8 @@ namespace Roamify
         }
     }
 
-    /// <summary>Query parameters of <see cref="EsimsResource.ListTopUpPackagesAsync"/> (<c>GET /api/esim/topup/packages</c>).</summary>
-    public sealed class EsimsListTopUpPackagesQuery : RoamifyQuery
+    /// <summary>Query parameters of <see cref="EsimsResource.ListTopUpsAsync"/> (<c>GET /api/esim/topup/packages</c>).</summary>
+    public sealed class EsimsListTopUpsQuery : RoamifyQuery
     {
         /// <summary>Required. The ICCID of the eSIM.</summary>
         public string? Iccid { get; set; }
@@ -153,8 +153,8 @@ namespace Roamify
         }
     }
 
-    /// <summary>Query parameters of <see cref="EsimsResource.ListHistoryAsync"/> (<c>GET /api/esim/history</c>).</summary>
-    public sealed class EsimsListHistoryQuery : RoamifyQuery
+    /// <summary>Query parameters of <see cref="EsimsResource.ListPackageHistoryAsync"/> (<c>GET /api/esim/history</c>).</summary>
+    public sealed class EsimsListPackageHistoryQuery : RoamifyQuery
     {
         /// <summary>Required. The ICCID of the eSIM.</summary>
         public string? Iccid { get; set; }
@@ -405,8 +405,8 @@ namespace Roamify
         }
     }
 
-    /// <summary>Query parameters of <see cref="ExchangeRatesResource.GetAsync"/> (<c>GET /api/rates</c>).</summary>
-    public sealed class ExchangeRatesGetQuery : RoamifyQuery
+    /// <summary>Query parameters of <see cref="RatesResource.GetAsync"/> (<c>GET /api/rates</c>).</summary>
+    public sealed class RatesGetQuery : RoamifyQuery
     {
         /// <summary>The source currency code. Optional: leave it out to get every currency. A comma-separated list (USD,CAD) is accepted.</summary>
         public string? Source { get; set; }
@@ -437,8 +437,8 @@ namespace Roamify
         }
     }
 
-    /// <summary>Query parameters of <see cref="AffiliateResource.ListPackagesAsync"/> (<c>GET /api/esim/{partnerSlug}/packages</c>).</summary>
-    public sealed class AffiliateListPackagesQuery : RoamifyQuery
+    /// <summary>Query parameters of <see cref="AffiliateResource.ListLinksAsync"/> (<c>GET /api/esim/{partnerSlug}/packages</c>).</summary>
+    public sealed class AffiliateListLinksQuery : RoamifyQuery
     {
         /// <summary>Only destinations with this country code.</summary>
         public string? CountryCode { get; set; }

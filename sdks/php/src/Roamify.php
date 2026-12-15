@@ -29,7 +29,7 @@ final class Roamify
     public readonly Resources\VouchersResource $vouchers;
     public readonly Resources\RefundsResource $refunds;
     public readonly Resources\InsuranceResource $insurance;
-    public readonly Resources\ExchangeRatesResource $exchangeRates;
+    public readonly Resources\RatesResource $rates;
     public readonly Resources\AffiliateResource $affiliate;
 
     /** The base URL every call goes to. */
@@ -53,7 +53,7 @@ final class Roamify
         $this->vouchers = new Resources\VouchersResource($transport);
         $this->refunds = new Resources\RefundsResource($transport);
         $this->insurance = new Resources\InsuranceResource($transport);
-        $this->exchangeRates = new Resources\ExchangeRatesResource($transport);
+        $this->rates = new Resources\RatesResource($transport);
         $this->affiliate = new Resources\AffiliateResource($transport);
     }
 }

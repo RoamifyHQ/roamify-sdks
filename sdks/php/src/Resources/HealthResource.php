@@ -16,12 +16,12 @@ final class HealthResource
     }
 
     /**
-     * Health check. GET /api/health
+     * Check API health. GET /api/health
      *
      * @param array{timeout?: float|int} $options
      * @throws \Roamify\RoamifyException
      */
-    public function get(array $options = []): \Roamify\Model\HealthResponse
+    public function check(array $options = []): \Roamify\Model\HealthResponse
     {
         return $this->transport->call([
             'api' => \Roamify\Api\HealthApi::class,

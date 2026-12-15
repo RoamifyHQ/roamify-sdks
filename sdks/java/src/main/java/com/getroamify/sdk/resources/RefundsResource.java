@@ -45,20 +45,20 @@ public final class RefundsResource {
   }
 
   /** Create refund requests in bulk. POST /api/refund/bulk */
-  public BulkRefundResponse createBulk(CreateBulkRefundRequest body) {
-    return createBulk(body, null);
+  public BulkRefundResponse createMany(CreateBulkRefundRequest body) {
+    return createMany(body, null);
   }
 
-  public BulkRefundResponse createBulk(CreateBulkRefundRequest body, RequestOptions options) {
+  public BulkRefundResponse createMany(CreateBulkRefundRequest body, RequestOptions options) {
     Transport.require(body, "body");
     return transport.call("createBulkRefundRequests", options, null, () -> refundsApi.createBulkRefundRequests(body));
   }
 
-  public BulkRefundResponse createBulk(Map<String, ?> body) {
-    return createBulk(body, null);
+  public BulkRefundResponse createMany(Map<String, ?> body) {
+    return createMany(body, null);
   }
 
-  public BulkRefundResponse createBulk(Map<String, ?> body, RequestOptions options) {
+  public BulkRefundResponse createMany(Map<String, ?> body, RequestOptions options) {
     Transport.require(body, "body");
     return transport.call("createBulkRefundRequests", options, body, () -> refundsApi.createBulkRefundRequests(new CreateBulkRefundRequest()));
   }

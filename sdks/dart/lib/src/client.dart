@@ -64,7 +64,7 @@ class Roamify {
         vouchers = VouchersResource(_http),
         refunds = RefundsResource(_http),
         insurance = InsuranceResource(_http),
-        exchangeRates = ExchangeRatesResource(_http),
+        rates = RatesResource(_http),
         affiliate = AffiliateResource(_http);
 
   /// The SDK version, also sent in the User-Agent.
@@ -113,7 +113,7 @@ class Roamify {
   final InsuranceResource insurance;
 
   /// Currencies and exchange rates.
-  final ExchangeRatesResource exchangeRates;
+  final RatesResource rates;
 
   /// Affiliate package catalog.
   final AffiliateResource affiliate;

@@ -22,14 +22,14 @@ import com.getroamify.sdk.model.SendEsimSmsRequest;
 import com.getroamify.sdk.model.SendEsimSmsResponse;
 import com.getroamify.sdk.model.TopUpPackagesResponse;
 import com.getroamify.sdk.params.EsimsGetParams;
-import com.getroamify.sdk.params.EsimsGetUsageDetailsParams;
+import com.getroamify.sdk.params.EsimsGetUsageRecordsParams;
 import com.getroamify.sdk.params.EsimsGetUsageParams;
 import com.getroamify.sdk.params.EsimsListCountriesParams;
 import com.getroamify.sdk.params.EsimsListEventsParams;
-import com.getroamify.sdk.params.EsimsListHistoryParams;
+import com.getroamify.sdk.params.EsimsListPackageHistoryParams;
 import com.getroamify.sdk.params.EsimsListPackagesParams;
 import com.getroamify.sdk.params.EsimsListParams;
-import com.getroamify.sdk.params.EsimsListTopUpPackagesParams;
+import com.getroamify.sdk.params.EsimsListTopUpsParams;
 import java.util.Map;
 
 /** The {@code esims} resource of the Roamify client: 13 methods. */
@@ -74,29 +74,29 @@ public final class EsimsResource {
   }
 
   /** Get eSIM compatible devices. GET /api/compatible-devices */
-  public CompatibleDevicesResponse listCompatibleDevices() {
-    return listCompatibleDevices(null);
+  public CompatibleDevicesResponse listDevices() {
+    return listDevices(null);
   }
 
-  public CompatibleDevicesResponse listCompatibleDevices(RequestOptions options) {
+  public CompatibleDevicesResponse listDevices(RequestOptions options) {
     return transport.call("getCompatibleDevices", options, null, () -> eSimCatalogApi.getCompatibleDevices());
   }
 
-  /** Generate eSIM profile. POST /api/esim/apply */
-  public ApplyEsimProfileResponse apply(ApplyEsimProfileRequest body) {
-    return apply(body, null);
+  /** Provision an eSIM profile. POST /api/esim/apply */
+  public ApplyEsimProfileResponse provision(ApplyEsimProfileRequest body) {
+    return provision(body, null);
   }
 
-  public ApplyEsimProfileResponse apply(ApplyEsimProfileRequest body, RequestOptions options) {
+  public ApplyEsimProfileResponse provision(ApplyEsimProfileRequest body, RequestOptions options) {
     Transport.require(body, "body");
     return transport.call("applyEsimProfile", options, null, () -> eSimsApi.applyEsimProfile(body));
   }
 
-  public ApplyEsimProfileResponse apply(Map<String, ?> body) {
-    return apply(body, null);
+  public ApplyEsimProfileResponse provision(Map<String, ?> body) {
+    return provision(body, null);
   }
 
-  public ApplyEsimProfileResponse apply(Map<String, ?> body, RequestOptions options) {
+  public ApplyEsimProfileResponse provision(Map<String, ?> body, RequestOptions options) {
     Transport.require(body, "body");
     return transport.call("applyEsimProfile", options, body, () -> eSimsApi.applyEsimProfile(new ApplyEsimProfileRequest()));
   }
@@ -142,37 +142,37 @@ public final class EsimsResource {
   }
 
   /** Get eSIM usage details. GET /api/esim/usage/details */
-  public EsimUsageDetailsResponse getUsageDetails(EsimsGetUsageDetailsParams params) {
-    return getUsageDetails(params, null);
+  public EsimUsageDetailsResponse getUsageRecords(EsimsGetUsageRecordsParams params) {
+    return getUsageRecords(params, null);
   }
 
-  public EsimUsageDetailsResponse getUsageDetails(EsimsGetUsageDetailsParams params, RequestOptions options) {
+  public EsimUsageDetailsResponse getUsageRecords(EsimsGetUsageRecordsParams params, RequestOptions options) {
     Transport.require(params, "params");
-    EsimsGetUsageDetailsParams p = params;
+    EsimsGetUsageRecordsParams p = params;
     Transport.require(p.getIccid(), "params.iccid");
     return transport.call("getEsimUsageDetails", options, null, () -> eSimsApi.getEsimUsageDetails(p.getIccid()));
   }
 
   /** Get eSIM compatible top-ups. GET /api/esim/topup/packages */
-  public TopUpPackagesResponse listTopUpPackages(EsimsListTopUpPackagesParams params) {
-    return listTopUpPackages(params, null);
+  public TopUpPackagesResponse listTopUps(EsimsListTopUpsParams params) {
+    return listTopUps(params, null);
   }
 
-  public TopUpPackagesResponse listTopUpPackages(EsimsListTopUpPackagesParams params, RequestOptions options) {
+  public TopUpPackagesResponse listTopUps(EsimsListTopUpsParams params, RequestOptions options) {
     Transport.require(params, "params");
-    EsimsListTopUpPackagesParams p = params;
+    EsimsListTopUpsParams p = params;
     Transport.require(p.getIccid(), "params.iccid");
     return transport.call("getCompatibleTopUpPackages", options, null, () -> eSimsApi.getCompatibleTopUpPackages(p.getIccid(), p.getDays(), p.getGbs(), p.getIsUnlimited(), p.getPackageId()));
   }
 
   /** Get eSIM packages history. GET /api/esim/history */
-  public EsimPackagesHistoryResponse listHistory(EsimsListHistoryParams params) {
-    return listHistory(params, null);
+  public EsimPackagesHistoryResponse listPackageHistory(EsimsListPackageHistoryParams params) {
+    return listPackageHistory(params, null);
   }
 
-  public EsimPackagesHistoryResponse listHistory(EsimsListHistoryParams params, RequestOptions options) {
+  public EsimPackagesHistoryResponse listPackageHistory(EsimsListPackageHistoryParams params, RequestOptions options) {
     Transport.require(params, "params");
-    EsimsListHistoryParams p = params;
+    EsimsListPackageHistoryParams p = params;
     Transport.require(p.getIccid(), "params.iccid");
     return transport.call("getEsimPackagesHistory", options, null, () -> eSimsApi.getEsimPackagesHistory(p.getIccid()));
   }
@@ -196,21 +196,21 @@ public final class EsimsResource {
     return transport.call("sendEsimSms", options, body, () -> eSimsApi.sendEsimSms(new SendEsimSmsRequest()));
   }
 
-  /** Generate eSIMs Link. POST /api/esim/link */
-  public EsimLinkResponse createLink(CreateEsimLinkRequest body) {
-    return createLink(body, null);
+  /** Create a hosted installation guide link. POST /api/esim/link */
+  public EsimLinkResponse createInstallGuide(CreateEsimLinkRequest body) {
+    return createInstallGuide(body, null);
   }
 
-  public EsimLinkResponse createLink(CreateEsimLinkRequest body, RequestOptions options) {
+  public EsimLinkResponse createInstallGuide(CreateEsimLinkRequest body, RequestOptions options) {
     Transport.require(body, "body");
     return transport.call("createEsimLink", options, null, () -> eSimsApi.createEsimLink(body));
   }
 
-  public EsimLinkResponse createLink(Map<String, ?> body) {
-    return createLink(body, null);
+  public EsimLinkResponse createInstallGuide(Map<String, ?> body) {
+    return createInstallGuide(body, null);
   }
 
-  public EsimLinkResponse createLink(Map<String, ?> body, RequestOptions options) {
+  public EsimLinkResponse createInstallGuide(Map<String, ?> body, RequestOptions options) {
     Transport.require(body, "body");
     return transport.call("createEsimLink", options, body, () -> eSimsApi.createEsimLink(new CreateEsimLinkRequest()));
   }

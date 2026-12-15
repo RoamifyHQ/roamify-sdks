@@ -8,7 +8,7 @@ export {
   VouchersResource,
   RefundsResource,
   InsuranceResource,
-  ExchangeRatesResource,
+  RatesResource,
   AffiliateResource,
 } from './client.js';
 export { RoamifyError } from './errors.js';

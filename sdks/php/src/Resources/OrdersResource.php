@@ -58,7 +58,7 @@ final class OrdersResource
      * @param array{timeout?: float|int} $options
      * @throws \Roamify\RoamifyException
      */
-    public function createTopUp(\Roamify\Model\CreateTopUpOrderRequest|array $body, array $options = []): \Roamify\Model\EsimOrderResponse
+    public function topUp(\Roamify\Model\CreateTopUpOrderRequest|array $body, array $options = []): \Roamify\Model\EsimOrderResponse
     {
         return $this->transport->call([
             'api' => \Roamify\Api\OrdersApi::class,

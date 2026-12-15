@@ -83,35 +83,35 @@ Future<void> main() async {
 
 ## Calls
 
-- Resources are fields of the client (`roamify.esims`, `roamify.exchangeRates`); methods are camelCase and return a `Future`.
+- Resources are fields of the client (`roamify.esims`, `roamify.rates`); methods are camelCase and return a `Future`.
 - A path parameter is the first argument: `roamify.vouchers.get('voucher-id')`.
 - Query parameters are named arguments with the API's names (`listPackages(countryCode: 'JP', days: 7)`); null ones are not sent.
 - A request body is the generated model (`CreateEsimOrderRequest(...)`) or a plain `Map`. Unset (null) fields of a
   model are left out of the JSON, because the API rejects `null` for optional fields.
 - Every method also takes `timeout:` for that call.
 - The answer is the whole generated response model (`status`, `data`, ...), so top-level fields such as `pagination` stay
-  reachable. Unknown fields are ignored. `esims.apply` and `esims.list` return `data` as plain JSON (`Map` or `List`),
+  reachable. Unknown fields are ignored. `esims.provision` and `esims.list` return `data` as plain JSON (`Map` or `List`),
   because its shape depends on the input.
 
 | Resource | Method | HTTP | What it does |
 |---|---|---|---|
-| `health` | `get()` | `GET /api/health` | Health check |
+| `health` | `check()` | `GET /api/health` | Check API health |
 | `esims` | `listCountries({...})` | `GET /api/esim/countries` | Get eSIM supported countries |
 |  | `listPackages({...})` | `GET /api/esim/packages` | Get eSIM packages |
-|  | `listCompatibleDevices()` | `GET /api/compatible-devices` | Get eSIM compatible devices |
-|  | `apply(body)` | `POST /api/esim/apply` | Generate eSIM profile |
+|  | `listDevices()` | `GET /api/compatible-devices` | Get eSIM compatible devices |
+|  | `provision(body)` | `POST /api/esim/apply` | Provision an eSIM profile |
 |  | `get({...})` | `GET /api/esim` | Get eSIM by ICCID or eSIM ID |
 |  | `list({...})` | `GET /api/esims` | Get eSIMs list |
 |  | `getUsage({iccid})` | `GET /api/esim/usage` | Get eSIM usage |
-|  | `getUsageDetails({iccid})` | `GET /api/esim/usage/details` | Get eSIM usage details |
-|  | `listTopUpPackages({iccid, ...})` | `GET /api/esim/topup/packages` | Get eSIM compatible top-ups |
-|  | `listHistory({iccid})` | `GET /api/esim/history` | Get eSIM packages history |
+|  | `getUsageRecords({iccid})` | `GET /api/esim/usage/details` | Get eSIM usage details |
+|  | `listTopUps({iccid, ...})` | `GET /api/esim/topup/packages` | Get eSIM compatible top-ups |
+|  | `listPackageHistory({iccid})` | `GET /api/esim/history` | Get eSIM packages history |
 |  | `sendSms(body)` | `POST /api/esim/sms` | Send SMS |
-|  | `createLink(body)` | `POST /api/esim/link` | Generate eSIMs Link |
+|  | `createInstallGuide(body)` | `POST /api/esim/link` | Create a hosted installation guide link |
 |  | `listEvents({...})` | `GET /api/esim/events` | Get eSIM events |
 | `orders` | `create(body)` | `POST /api/esim/order` | Create eSIM order |
 |  | `createInstant(body)` | `POST /api/esim/order/instant` | Create instant eSIM order |
-|  | `createTopUp(body)` | `POST /api/esim/order/topup` | Create top-up order |
+|  | `topUp(body)` | `POST /api/esim/order/topup` | Create top-up order |
 |  | `get({...})` | `GET /api/esim/order` | Get eSIM order |
 |  | `list({...})` | `GET /api/esim/orders` | Get eSIM orders |
 | `balance` | `get()` | `GET /api/balance` | Get account balance |
@@ -121,7 +121,7 @@ Future<void> main() async {
 |  | `getByCode(code)` | `GET /api/esim/voucher/code/{code}` | Get voucher by code |
 |  | `revoke(voucherId)` | `PUT /api/esim/voucher/{voucherId}/revoke` | Revoke voucher |
 | `refunds` | `create(body)` | `POST /api/refund` | Create a refund request |
-|  | `createBulk(body)` | `POST /api/refund/bulk` | Create refund requests in bulk |
+|  | `createMany(body)` | `POST /api/refund/bulk` | Create refund requests in bulk |
 |  | `get({...})` | `GET /api/refund` | Get a refund request |
 |  | `list({...})` | `GET /api/refunds` | List refund requests |
 |  | `cancel(refundId)` | `PUT /api/refund/{refundId}/cancel` | Cancel a refund request |
@@ -131,12 +131,12 @@ Future<void> main() async {
 |  | `createOrder(body)` | `POST /api/insurance/order` | Create insurance order |
 |  | `getOrder({...})` | `GET /api/insurance/order` | Get insurance order |
 |  | `listOrders({...})` | `GET /api/insurance/orders` | Get insurance orders |
-|  | `apply(body)` | `POST /api/insurance/apply` | Apply insurance |
+|  | `issuePolicy(body)` | `POST /api/insurance/apply` | Issue a reserved insurance policy to a named traveller |
 |  | `getPolicy({policyId})` | `GET /api/insurance/policy` | Get insurance policy |
 |  | `listPolicies({...})` | `GET /api/insurance/policies` | Get insurance policies |
-| `exchangeRates` | `listCurrencies()` | `GET /api/currencies` | Get supported currencies |
+| `rates` | `listCurrencies()` | `GET /api/currencies` | Get supported currencies |
 |  | `get({...})` | `GET /api/rates` | Get exchange rates |
-| `affiliate` | `listPackages(partnerSlug, {...})` | `GET /api/esim/{partnerSlug}/packages` | Get affiliate links |
+| `affiliate` | `listLinks(partnerSlug, {...})` | `GET /api/esim/{partnerSlug}/packages` | List packages with your affiliate referral links |
 
 ## Errors
 

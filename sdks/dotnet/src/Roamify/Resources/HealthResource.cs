@@ -19,11 +19,11 @@ namespace Roamify
             _http = http;
         }
 
-        /// <summary>Health check (<c>GET /api/health</c>, operation <c>getHealth</c>).</summary>
+        /// <summary>Check API health (<c>GET /api/health</c>, operation <c>getHealth</c>).</summary>
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<HealthResponse> GetAsync(CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<HealthResponse> CheckAsync(CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<HealthResponse>(HttpMethod.Get, "/api/health", null, null, options, cancellationToken);
     }
 }

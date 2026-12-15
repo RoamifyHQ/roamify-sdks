@@ -55,7 +55,7 @@ final class EsimsResource
      * @param array{timeout?: float|int} $options
      * @throws \Roamify\RoamifyException
      */
-    public function listCompatibleDevices(array $options = []): \Roamify\Model\CompatibleDevicesResponse
+    public function listDevices(array $options = []): \Roamify\Model\CompatibleDevicesResponse
     {
         return $this->transport->call([
             'api' => \Roamify\Api\ESIMCatalogApi::class,
@@ -65,13 +65,13 @@ final class EsimsResource
     }
 
     /**
-     * Generate eSIM profile. POST /api/esim/apply
+     * Provision an eSIM profile. POST /api/esim/apply
      *
      * @param \Roamify\Model\ApplyEsimProfileRequest|array $body the model, or an array with the API's field names
      * @param array{timeout?: float|int} $options
      * @throws \Roamify\RoamifyException
      */
-    public function apply(\Roamify\Model\ApplyEsimProfileRequest|array $body, array $options = []): \Roamify\Model\ApplyEsimProfileResponse
+    public function provision(\Roamify\Model\ApplyEsimProfileRequest|array $body, array $options = []): \Roamify\Model\ApplyEsimProfileResponse
     {
         return $this->transport->call([
             'api' => \Roamify\Api\ESIMsApi::class,
@@ -140,7 +140,7 @@ final class EsimsResource
      * @param array{timeout?: float|int} $options
      * @throws \Roamify\RoamifyException
      */
-    public function getUsageDetails(array $query, array $options = []): \Roamify\Model\EsimUsageDetailsResponse
+    public function getUsageRecords(array $query, array $options = []): \Roamify\Model\EsimUsageDetailsResponse
     {
         return $this->transport->call([
             'api' => \Roamify\Api\ESIMsApi::class,
@@ -157,7 +157,7 @@ final class EsimsResource
      * @param array{timeout?: float|int} $options
      * @throws \Roamify\RoamifyException
      */
-    public function listTopUpPackages(array $query, array $options = []): \Roamify\Model\TopUpPackagesResponse
+    public function listTopUps(array $query, array $options = []): \Roamify\Model\TopUpPackagesResponse
     {
         return $this->transport->call([
             'api' => \Roamify\Api\ESIMsApi::class,
@@ -174,7 +174,7 @@ final class EsimsResource
      * @param array{timeout?: float|int} $options
      * @throws \Roamify\RoamifyException
      */
-    public function listHistory(array $query, array $options = []): \Roamify\Model\EsimPackagesHistoryResponse
+    public function listPackageHistory(array $query, array $options = []): \Roamify\Model\EsimPackagesHistoryResponse
     {
         return $this->transport->call([
             'api' => \Roamify\Api\ESIMsApi::class,
@@ -203,13 +203,13 @@ final class EsimsResource
     }
 
     /**
-     * Generate eSIMs Link. POST /api/esim/link
+     * Create a hosted installation guide link. POST /api/esim/link
      *
      * @param \Roamify\Model\CreateEsimLinkRequest|array $body the model, or an array with the API's field names
      * @param array{timeout?: float|int} $options
      * @throws \Roamify\RoamifyException
      */
-    public function createLink(\Roamify\Model\CreateEsimLinkRequest|array $body, array $options = []): \Roamify\Model\EsimLinkResponse
+    public function createInstallGuide(\Roamify\Model\CreateEsimLinkRequest|array $body, array $options = []): \Roamify\Model\EsimLinkResponse
     {
         return $this->transport->call([
             'api' => \Roamify\Api\ESIMsApi::class,

@@ -63,20 +63,20 @@ public final class OrdersResource {
   }
 
   /** Create top-up order. POST /api/esim/order/topup */
-  public EsimOrderResponse createTopUp(CreateTopUpOrderRequest body) {
-    return createTopUp(body, null);
+  public EsimOrderResponse topUp(CreateTopUpOrderRequest body) {
+    return topUp(body, null);
   }
 
-  public EsimOrderResponse createTopUp(CreateTopUpOrderRequest body, RequestOptions options) {
+  public EsimOrderResponse topUp(CreateTopUpOrderRequest body, RequestOptions options) {
     Transport.require(body, "body");
     return transport.call("createTopUpOrder", options, null, () -> ordersApi.createTopUpOrder(body));
   }
 
-  public EsimOrderResponse createTopUp(Map<String, ?> body) {
-    return createTopUp(body, null);
+  public EsimOrderResponse topUp(Map<String, ?> body) {
+    return topUp(body, null);
   }
 
-  public EsimOrderResponse createTopUp(Map<String, ?> body, RequestOptions options) {
+  public EsimOrderResponse topUp(Map<String, ?> body, RequestOptions options) {
     Transport.require(body, "body");
     return transport.call("createTopUpOrder", options, body, () -> ordersApi.createTopUpOrder(new CreateTopUpOrderRequest()));
   }

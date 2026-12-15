@@ -5,7 +5,7 @@
 First release.
 
 - `Roamify` client with every operation of the Roamify partner API (42 operations in 9 resources: `health`, `esims`,
-  `orders`, `balance`, `vouchers`, `refunds`, `insurance`, `exchangeRates`, `affiliate`).
+  `orders`, `balance`, `vouchers`, `refunds`, `insurance`, `rates`, `affiliate`).
 - Production and development environments (production by default), `baseUrl` override, `ROAMIFY_API_KEY` default.
 - `RoamifyException` with `status`, `message`, `code`, `body` and `headers` for every error form.
 - Opt-in retries: `429` for every method; network errors and `5xx` only for `GET`; `Retry-After` honoured.

@@ -120,21 +120,21 @@ public final class InsuranceResource {
     return transport.call("listInsuranceOrders", options, null, () -> insuranceApi.listInsuranceOrders(p.getStatus(), p.getLimit()));
   }
 
-  /** Apply insurance. POST /api/insurance/apply */
-  public InsurancePolicyResponse apply(ApplyInsuranceRequest body) {
-    return apply(body, null);
+  /** Issue a reserved insurance policy to a named traveller. POST /api/insurance/apply */
+  public InsurancePolicyResponse issuePolicy(ApplyInsuranceRequest body) {
+    return issuePolicy(body, null);
   }
 
-  public InsurancePolicyResponse apply(ApplyInsuranceRequest body, RequestOptions options) {
+  public InsurancePolicyResponse issuePolicy(ApplyInsuranceRequest body, RequestOptions options) {
     Transport.require(body, "body");
     return transport.call("applyInsurance", options, null, () -> insuranceApi.applyInsurance(body));
   }
 
-  public InsurancePolicyResponse apply(Map<String, ?> body) {
-    return apply(body, null);
+  public InsurancePolicyResponse issuePolicy(Map<String, ?> body) {
+    return issuePolicy(body, null);
   }
 
-  public InsurancePolicyResponse apply(Map<String, ?> body, RequestOptions options) {
+  public InsurancePolicyResponse issuePolicy(Map<String, ?> body, RequestOptions options) {
     Transport.require(body, "body");
     return transport.call("applyInsurance", options, body, () -> insuranceApi.applyInsurance(new ApplyInsuranceRequest()));
   }

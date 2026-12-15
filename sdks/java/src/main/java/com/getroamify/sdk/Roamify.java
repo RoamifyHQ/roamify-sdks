@@ -8,7 +8,7 @@ import com.getroamify.sdk.resources.BalanceResource;
 import com.getroamify.sdk.resources.VouchersResource;
 import com.getroamify.sdk.resources.RefundsResource;
 import com.getroamify.sdk.resources.InsuranceResource;
-import com.getroamify.sdk.resources.ExchangeRatesResource;
+import com.getroamify.sdk.resources.RatesResource;
 import com.getroamify.sdk.resources.AffiliateResource;
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -69,7 +69,7 @@ public final class Roamify {
   private final VouchersResource vouchers;
   private final RefundsResource refunds;
   private final InsuranceResource insurance;
-  private final ExchangeRatesResource exchangeRates;
+  private final RatesResource rates;
   private final AffiliateResource affiliate;
 
   /** A client for production with this access token. */
@@ -99,7 +99,7 @@ public final class Roamify {
     this.vouchers = new VouchersResource(transport);
     this.refunds = new RefundsResource(transport);
     this.insurance = new InsuranceResource(transport);
-    this.exchangeRates = new ExchangeRatesResource(transport);
+    this.rates = new RatesResource(transport);
     this.affiliate = new AffiliateResource(transport);
   }
 
@@ -117,12 +117,12 @@ public final class Roamify {
     return health;
   }
 
-  /** The {@code esims} resource: listCountries, listPackages, listCompatibleDevices, apply, get, list, getUsage, getUsageDetails, listTopUpPackages, listHistory, sendSms, createLink, listEvents. */
+  /** The {@code esims} resource: listCountries, listPackages, listDevices, provision, get, list, getUsage, getUsageRecords, listTopUps, listPackageHistory, sendSms, createInstallGuide, listEvents. */
   public EsimsResource esims() {
     return esims;
   }
 
-  /** The {@code orders} resource: create, createInstant, createTopUp, get, list. */
+  /** The {@code orders} resource: create, createInstant, topUp, get, list. */
   public OrdersResource orders() {
     return orders;
   }
@@ -137,22 +137,22 @@ public final class Roamify {
     return vouchers;
   }
 
-  /** The {@code refunds} resource: create, createBulk, get, list, cancel. */
+  /** The {@code refunds} resource: create, createMany, get, list, cancel. */
   public RefundsResource refunds() {
     return refunds;
   }
 
-  /** The {@code insurance} resource: listCountries, listPackages, getPackage, createOrder, getOrder, listOrders, apply, getPolicy, listPolicies. */
+  /** The {@code insurance} resource: listCountries, listPackages, getPackage, createOrder, getOrder, listOrders, issuePolicy, getPolicy, listPolicies. */
   public InsuranceResource insurance() {
     return insurance;
   }
 
-  /** The {@code exchangeRates} resource: listCurrencies, get. */
-  public ExchangeRatesResource exchangeRates() {
-    return exchangeRates;
+  /** The {@code rates} resource: listCurrencies, get. */
+  public RatesResource rates() {
+    return rates;
   }
 
-  /** The {@code affiliate} resource: listPackages. */
+  /** The {@code affiliate} resource: listLinks. */
   public AffiliateResource affiliate() {
     return affiliate;
   }

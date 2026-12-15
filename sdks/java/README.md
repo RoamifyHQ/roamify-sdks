@@ -74,7 +74,7 @@ EsimOrderResponse order = roamify.orders().create(new CreateEsimOrderRequest()
 System.out.println(order.getData().getId() + " " + order.getData().getStatus());
 
 // 3. Generate the eSIM profile(s) for that order, then read usage.
-List<?> esims = (List<?>) roamify.esims().apply(new ApplyEsimProfileRequest().referenceId("order-1001")).getData();
+List<?> esims = (List<?>) roamify.esims().provision(new ApplyEsimProfileRequest().referenceId("order-1001")).getData();
 String iccid = (String) ((Map<?, ?>) esims.get(0)).get("iccid");
 EsimUsageResponse usage = roamify.esims().getUsage(new EsimsGetUsageParams().iccid(iccid));
 System.out.println(usage.getData().getRemainingData());
@@ -85,30 +85,30 @@ call (`com.getroamify.sdk.params.<Resource><Method>Params`, fluent setters with 
 generated model (`com.getroamify.sdk.model`) or a `Map` (sent as it is); `RequestOptions` comes last
 (`new RequestOptions().timeout(Duration.ofSeconds(120))`). Answers are the generated response models with the whole
 `{status, data, ...}` envelope, so top-level fields such as `pagination` stay reachable. Unknown fields in answers are
-ignored. `esims().apply` and `esims().list` return `data` as plain JSON (`Map`/`List`), because its shape depends on
+ignored. `esims().provision` and `esims().list` return `data` as plain JSON (`Map`/`List`), because its shape depends on
 the request.
 
 ## Resources and methods
 
 | Resource | Method | HTTP | Returns |
 |---|---|---|---|
-| `health` | `roamify.health().get()` | `GET /api/health` | `HealthResponse` |
+| `health` | `roamify.health().check()` | `GET /api/health` | `HealthResponse` |
 | `esims` | `roamify.esims().listCountries(EsimsListCountriesParams)` | `GET /api/esim/countries` | `EsimCountriesResponse` |
 | `esims` | `roamify.esims().listPackages(EsimsListPackagesParams)` | `GET /api/esim/packages` | `EsimPackagesResponse` |
-| `esims` | `roamify.esims().listCompatibleDevices()` | `GET /api/compatible-devices` | `CompatibleDevicesResponse` |
-| `esims` | `roamify.esims().apply(ApplyEsimProfileRequest)` | `POST /api/esim/apply` | `ApplyEsimProfileResponse` |
+| `esims` | `roamify.esims().listDevices()` | `GET /api/compatible-devices` | `CompatibleDevicesResponse` |
+| `esims` | `roamify.esims().provision(ApplyEsimProfileRequest)` | `POST /api/esim/apply` | `ApplyEsimProfileResponse` |
 | `esims` | `roamify.esims().get(EsimsGetParams)` | `GET /api/esim` | `EsimResponse` |
 | `esims` | `roamify.esims().list(EsimsListParams)` | `GET /api/esims` | `EsimsResponse` |
 | `esims` | `roamify.esims().getUsage(EsimsGetUsageParams)` | `GET /api/esim/usage` | `EsimUsageResponse` |
-| `esims` | `roamify.esims().getUsageDetails(EsimsGetUsageDetailsParams)` | `GET /api/esim/usage/details` | `EsimUsageDetailsResponse` |
-| `esims` | `roamify.esims().listTopUpPackages(EsimsListTopUpPackagesParams)` | `GET /api/esim/topup/packages` | `TopUpPackagesResponse` |
-| `esims` | `roamify.esims().listHistory(EsimsListHistoryParams)` | `GET /api/esim/history` | `EsimPackagesHistoryResponse` |
+| `esims` | `roamify.esims().getUsageRecords(EsimsGetUsageRecordsParams)` | `GET /api/esim/usage/details` | `EsimUsageDetailsResponse` |
+| `esims` | `roamify.esims().listTopUps(EsimsListTopUpsParams)` | `GET /api/esim/topup/packages` | `TopUpPackagesResponse` |
+| `esims` | `roamify.esims().listPackageHistory(EsimsListPackageHistoryParams)` | `GET /api/esim/history` | `EsimPackagesHistoryResponse` |
 | `esims` | `roamify.esims().sendSms(SendEsimSmsRequest)` | `POST /api/esim/sms` | `SendEsimSmsResponse` |
-| `esims` | `roamify.esims().createLink(CreateEsimLinkRequest)` | `POST /api/esim/link` | `EsimLinkResponse` |
+| `esims` | `roamify.esims().createInstallGuide(CreateEsimLinkRequest)` | `POST /api/esim/link` | `EsimLinkResponse` |
 | `esims` | `roamify.esims().listEvents(EsimsListEventsParams)` | `GET /api/esim/events` | `EsimEvents` |
 | `orders` | `roamify.orders().create(CreateEsimOrderRequest)` | `POST /api/esim/order` | `EsimOrderResponse` |
 | `orders` | `roamify.orders().createInstant(CreateEsimOrderRequest)` | `POST /api/esim/order/instant` | `InstantEsimOrderResponse` |
-| `orders` | `roamify.orders().createTopUp(CreateTopUpOrderRequest)` | `POST /api/esim/order/topup` | `EsimOrderResponse` |
+| `orders` | `roamify.orders().topUp(CreateTopUpOrderRequest)` | `POST /api/esim/order/topup` | `EsimOrderResponse` |
 | `orders` | `roamify.orders().get(OrdersGetParams)` | `GET /api/esim/order` | `EsimOrderResponse` |
 | `orders` | `roamify.orders().list(OrdersListParams)` | `GET /api/esim/orders` | `EsimOrdersResponse` |
 | `balance` | `roamify.balance().get()` | `GET /api/balance` | `BalanceResponse` |
@@ -118,7 +118,7 @@ the request.
 | `vouchers` | `roamify.vouchers().getByCode(code)` | `GET /api/esim/voucher/code/{code}` | `VoucherResponse` |
 | `vouchers` | `roamify.vouchers().revoke(voucherId)` | `PUT /api/esim/voucher/{voucherId}/revoke` | `RevokeVoucherResponse` |
 | `refunds` | `roamify.refunds().create(CreateRefundRequest)` | `POST /api/refund` | `CreateRefundResponse` |
-| `refunds` | `roamify.refunds().createBulk(CreateBulkRefundRequest)` | `POST /api/refund/bulk` | `BulkRefundResponse` |
+| `refunds` | `roamify.refunds().createMany(CreateBulkRefundRequest)` | `POST /api/refund/bulk` | `BulkRefundResponse` |
 | `refunds` | `roamify.refunds().get(RefundsGetParams)` | `GET /api/refund` | `RefundRequestResponse` |
 | `refunds` | `roamify.refunds().list(RefundsListParams)` | `GET /api/refunds` | `RefundRequestsResponse` |
 | `refunds` | `roamify.refunds().cancel(refundId)` | `PUT /api/refund/{refundId}/cancel` | `RefundRequestResponse` |
@@ -128,12 +128,12 @@ the request.
 | `insurance` | `roamify.insurance().createOrder(CreateInsuranceOrderRequest)` | `POST /api/insurance/order` | `InsuranceOrderResponse` |
 | `insurance` | `roamify.insurance().getOrder(InsuranceGetOrderParams)` | `GET /api/insurance/order` | `InsuranceOrderResponse` |
 | `insurance` | `roamify.insurance().listOrders(InsuranceListOrdersParams)` | `GET /api/insurance/orders` | `InsuranceOrdersResponse` |
-| `insurance` | `roamify.insurance().apply(ApplyInsuranceRequest)` | `POST /api/insurance/apply` | `InsurancePolicyResponse` |
+| `insurance` | `roamify.insurance().issuePolicy(ApplyInsuranceRequest)` | `POST /api/insurance/apply` | `InsurancePolicyResponse` |
 | `insurance` | `roamify.insurance().getPolicy(InsuranceGetPolicyParams)` | `GET /api/insurance/policy` | `InsurancePolicyResponse` |
 | `insurance` | `roamify.insurance().listPolicies(InsuranceListPoliciesParams)` | `GET /api/insurance/policies` | `InsurancePoliciesResponse` |
-| `exchangeRates` | `roamify.exchangeRates().listCurrencies()` | `GET /api/currencies` | `CurrenciesResponse` |
-| `exchangeRates` | `roamify.exchangeRates().get(ExchangeRatesGetParams)` | `GET /api/rates` | `ExchangeRatesResponse` |
-| `affiliate` | `roamify.affiliate().listPackages(partnerSlug, AffiliateListPackagesParams)` | `GET /api/esim/{partnerSlug}/packages` | `AffiliatePackagesResponse` |
+| `rates` | `roamify.rates().listCurrencies()` | `GET /api/currencies` | `CurrenciesResponse` |
+| `rates` | `roamify.rates().get(RatesGetParams)` | `GET /api/rates` | `ExchangeRatesResponse` |
+| `affiliate` | `roamify.affiliate().listLinks(partnerSlug, AffiliateListLinksParams)` | `GET /api/esim/{partnerSlug}/packages` | `AffiliatePackagesResponse` |
 
 Every method also has an overload with a trailing `RequestOptions`; body methods also take a `Map<String, ?>`;
 methods whose query parameters are all optional also have an overload without them.
@@ -153,7 +153,7 @@ Every failure is a `com.getroamify.sdk.RoamifyException` (a `RuntimeException`):
 The API answers in three forms: `{message, status: "failed"}`, `{message, status, code, ...}` on refunds, and
 `{error}` for validation errors and unexpected 500s. An unknown access token answers `404` ("API key not found"). The
 instant order's `400` carries a `recovery` object in `getBody()` when the order was created but needs a travel date:
-finish it with `esims().apply`.
+finish it with `esims().provision`.
 
 ```java
 try {

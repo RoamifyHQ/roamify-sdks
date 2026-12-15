@@ -40,7 +40,7 @@ namespace Roamify
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<BulkRefundResponse> CreateBulkAsync(CreateBulkRefundRequest body, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<BulkRefundResponse> CreateManyAsync(CreateBulkRefundRequest body, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<BulkRefundResponse>(HttpMethod.Post, "/api/refund/bulk", null, RoamifyHttp.Require(body, nameof(body)), options, cancellationToken);
 
         /// <summary>Create refund requests in bulk (<c>POST /api/refund/bulk</c>, operation <c>createBulkRefundRequests</c>).</summary>
@@ -48,7 +48,7 @@ namespace Roamify
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<BulkRefundResponse> CreateBulkAsync(IDictionary<string, object?> body, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<BulkRefundResponse> CreateManyAsync(IDictionary<string, object?> body, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<BulkRefundResponse>(HttpMethod.Post, "/api/refund/bulk", null, RoamifyHttp.Require(body, nameof(body)), options, cancellationToken);
 
         /// <summary>Get a refund request (<c>GET /api/refund</c>, operation <c>getRefundRequest</c>).</summary>

@@ -158,7 +158,7 @@ func TestAuthAndUserAgentOnEveryRequestIncludingPublicOnes(t *testing.T) {
 		reply{200, balanceJSON, nil, 0})
 	c, _ := newTestClient(t, f)
 	ctx := context.Background()
-	health, err := c.Health.Get(ctx) // public endpoint
+	health, err := c.Health.Check(ctx) // public endpoint
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,14 +248,14 @@ func TestApplyReturnsDataAsPlainJSON(t *testing.T) {
 		reply{200, `{"status":"success","data":{"id":"e1","iccid":"8988","status":"READY"}}`, nil, 0},
 		reply{200, `{"status":"success","data":[{"id":"e1"},{"id":"e2"}]}`, nil, 0})
 	c, _ := newTestClient(t, f)
-	one, err := c.Esims.Apply(context.Background(), ApplyEsimProfileRequest{EsimId: PtrString("e1")})
+	one, err := c.Esims.Provision(context.Background(), ApplyEsimProfileRequest{EsimId: PtrString("e1")})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if m, ok := one.Data.(map[string]interface{}); !ok || m["iccid"] != "8988" {
 		t.Errorf("one: %#v", one.Data)
 	}
-	many, err := c.Esims.Apply(context.Background(), ApplyEsimProfileRequest{ReferenceId: PtrString("r")})
+	many, err := c.Esims.Provision(context.Background(), ApplyEsimProfileRequest{ReferenceId: PtrString("r")})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -82,7 +82,7 @@ public class DecodingTests
         handler.Respond(HttpStatusCode.OK, "{\"status\":\"success\",\"data\":[{\"id\":\"e1\",\"iccid\":\"894000000000029365\",\"newField\":1}]}");
         using (client)
         {
-            var result = await client.Esims.ApplyAsync(new Dictionary<string, object?> { ["referenceId"] = "my-ref-1" });
+            var result = await client.Esims.ProvisionAsync(new Dictionary<string, object?> { ["referenceId"] = "my-ref-1" });
             var data = result.Data!.Value;
             Assert.Equal(JsonValueKind.Array, data.ValueKind);
             Assert.Equal("894000000000029365", data[0].GetProperty("iccid").GetString());
@@ -100,7 +100,7 @@ public class DecodingTests
         {
             var usage = await client.Esims.GetUsageAsync(new EsimsGetUsageQuery { Iccid = "894000000000029365" });
             Assert.Equal("894000000000029365", usage.Data!.Iccid);
-            var rates = await client.ExchangeRates.GetAsync(new ExchangeRatesGetQuery { Source = "USD", Target = "JPY" });
+            var rates = await client.Rates.GetAsync(new RatesGetQuery { Source = "USD", Target = "JPY" });
             Assert.Equal("JPY", rates.Data![0].Target);
         }
 

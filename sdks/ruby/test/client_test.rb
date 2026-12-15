@@ -71,7 +71,7 @@ class HeadersTest < Minitest::Test
   def test_auth_and_user_agent_on_every_request_including_public_ones
     client, transport, = client_with([200, { status: "success", data: "2026-12-15T09:30:00.000Z" }],
                                      [200, { status: "success", data: { balance: 3, currency: "USD" } }])
-    health = client.health.get # public endpoint
+    health = client.health.check # public endpoint
     assert_equal 2026, health.data.year
     client.balance.get
     transport.requests.each do |request|
@@ -153,8 +153,8 @@ class DecodingTest < Minitest::Test
   def test_apply_returns_data_as_plain_json
     client, = client_with([200, { status: "success", data: { id: "e1", iccid: "8988" } }],
                           [200, { status: "success", data: [{ id: "e1" }, { id: "e2" }] }])
-    assert_equal "8988", client.esims.apply({ esimId: "e1" }).data["iccid"]
-    assert_equal 2, client.esims.apply({ referenceId: "r" }).data.size
+    assert_equal "8988", client.esims.provision({ esimId: "e1" }).data["iccid"]
+    assert_equal 2, client.esims.provision({ referenceId: "r" }).data.size
   end
 
   def test_usage_needs_iccid

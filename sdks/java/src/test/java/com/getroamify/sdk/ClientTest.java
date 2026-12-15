@@ -74,7 +74,7 @@ class ClientTest {
 
       // Also on a public endpoint (the API ignores it there).
       server.answer(200, "{\"status\":\"success\",\"data\":\"2026-12-15T09:30:00.000Z\"}");
-      HealthResponse health = roamify.health().get();
+      HealthResponse health = roamify.health().check();
       assertEquals("/api/health", server.last().rawPath);
       assertEquals("Bearer test-key", server.last().header("Authorization"));
       assertEquals("roamify-java/0.1.0", server.last().header("User-Agent"));
@@ -143,7 +143,7 @@ class ClientTest {
   void applyReturnsDataAsPlainJson() throws Exception {
     try (TestServer server = new TestServer()) {
       server.answer(200, "{\"status\":\"success\",\"data\":[{\"esimId\":\"e1\",\"iccid\":\"8988\"}]}");
-      ApplyEsimProfileResponse r = server.client().build().esims().apply(new ApplyEsimProfileRequest().referenceId("my-ref-1"));
+      ApplyEsimProfileResponse r = server.client().build().esims().provision(new ApplyEsimProfileRequest().referenceId("my-ref-1"));
       List<?> list = assertInstanceOf(List.class, r.getData());
       assertEquals("e1", ((Map<?, ?>) list.get(0)).get("esimId"));
     }

@@ -9,7 +9,7 @@ using Roamify.Model;
 
 namespace Roamify
 {
-    /// <summary>eSIM catalog, profiles, usage, top-up packages, SMS, links and events. Reached through <see cref="RoamifyClient.Esims"/>.</summary>
+    /// <summary>eSIM catalog, profiles, usage, top-up packages, SMS, installation guide links and events. Reached through <see cref="RoamifyClient.Esims"/>.</summary>
     public sealed class EsimsResource
     {
         private readonly RoamifyHttp _http;
@@ -39,23 +39,23 @@ namespace Roamify
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<CompatibleDevicesResponse> ListCompatibleDevicesAsync(CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<CompatibleDevicesResponse> ListDevicesAsync(CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<CompatibleDevicesResponse>(HttpMethod.Get, "/api/compatible-devices", null, null, options, cancellationToken);
 
-        /// <summary>Generate eSIM profile (<c>POST /api/esim/apply</c>, operation <c>applyEsimProfile</c>).</summary>
+        /// <summary>Provision an eSIM profile (<c>POST /api/esim/apply</c>, operation <c>applyEsimProfile</c>).</summary>
         /// <param name="body">The request body as the generated model.</param>
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<ApplyEsimProfileResponse> ApplyAsync(ApplyEsimProfileRequest body, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<ApplyEsimProfileResponse> ProvisionAsync(ApplyEsimProfileRequest body, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<ApplyEsimProfileResponse>(HttpMethod.Post, "/api/esim/apply", null, RoamifyHttp.Require(body, nameof(body)), options, cancellationToken);
 
-        /// <summary>Generate eSIM profile (<c>POST /api/esim/apply</c>, operation <c>applyEsimProfile</c>).</summary>
+        /// <summary>Provision an eSIM profile (<c>POST /api/esim/apply</c>, operation <c>applyEsimProfile</c>).</summary>
         /// <param name="body">The request body as a plain JSON object with the fields of <see cref="ApplyEsimProfileRequest"/>.</param>
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<ApplyEsimProfileResponse> ApplyAsync(IDictionary<string, object?> body, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<ApplyEsimProfileResponse> ProvisionAsync(IDictionary<string, object?> body, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<ApplyEsimProfileResponse>(HttpMethod.Post, "/api/esim/apply", null, RoamifyHttp.Require(body, nameof(body)), options, cancellationToken);
 
         /// <summary>Get eSIM by ICCID or eSIM ID (<c>GET /api/esim</c>, operation <c>getEsim</c>).</summary>
@@ -87,7 +87,7 @@ namespace Roamify
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<EsimUsageDetailsResponse> GetUsageDetailsAsync(EsimsGetUsageDetailsQuery query, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<EsimUsageDetailsResponse> GetUsageRecordsAsync(EsimsGetUsageRecordsQuery query, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<EsimUsageDetailsResponse>(HttpMethod.Get, "/api/esim/usage/details", RoamifyHttp.Require(query, nameof(query)), null, options, cancellationToken);
 
         /// <summary>Get eSIM compatible top-ups (<c>GET /api/esim/topup/packages</c>, operation <c>getCompatibleTopUpPackages</c>).</summary>
@@ -95,7 +95,7 @@ namespace Roamify
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<TopUpPackagesResponse> ListTopUpPackagesAsync(EsimsListTopUpPackagesQuery query, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<TopUpPackagesResponse> ListTopUpsAsync(EsimsListTopUpsQuery query, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<TopUpPackagesResponse>(HttpMethod.Get, "/api/esim/topup/packages", RoamifyHttp.Require(query, nameof(query)), null, options, cancellationToken);
 
         /// <summary>Get eSIM packages history (<c>GET /api/esim/history</c>, operation <c>getEsimPackagesHistory</c>).</summary>
@@ -103,7 +103,7 @@ namespace Roamify
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<EsimPackagesHistoryResponse> ListHistoryAsync(EsimsListHistoryQuery query, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<EsimPackagesHistoryResponse> ListPackageHistoryAsync(EsimsListPackageHistoryQuery query, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<EsimPackagesHistoryResponse>(HttpMethod.Get, "/api/esim/history", RoamifyHttp.Require(query, nameof(query)), null, options, cancellationToken);
 
         /// <summary>Send SMS (<c>POST /api/esim/sms</c>, operation <c>sendEsimSms</c>).</summary>
@@ -122,20 +122,20 @@ namespace Roamify
         public Task<SendEsimSmsResponse> SendSmsAsync(IDictionary<string, object?> body, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<SendEsimSmsResponse>(HttpMethod.Post, "/api/esim/sms", null, RoamifyHttp.Require(body, nameof(body)), options, cancellationToken);
 
-        /// <summary>Generate eSIMs Link (<c>POST /api/esim/link</c>, operation <c>createEsimLink</c>).</summary>
+        /// <summary>Create a hosted installation guide link (<c>POST /api/esim/link</c>, operation <c>createEsimLink</c>).</summary>
         /// <param name="body">The request body as the generated model.</param>
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<EsimLinkResponse> CreateLinkAsync(CreateEsimLinkRequest body, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<EsimLinkResponse> CreateInstallGuideAsync(CreateEsimLinkRequest body, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<EsimLinkResponse>(HttpMethod.Post, "/api/esim/link", null, RoamifyHttp.Require(body, nameof(body)), options, cancellationToken);
 
-        /// <summary>Generate eSIMs Link (<c>POST /api/esim/link</c>, operation <c>createEsimLink</c>).</summary>
+        /// <summary>Create a hosted installation guide link (<c>POST /api/esim/link</c>, operation <c>createEsimLink</c>).</summary>
         /// <param name="body">The request body as a plain JSON object with the fields of <see cref="CreateEsimLinkRequest"/>.</param>
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<EsimLinkResponse> CreateLinkAsync(IDictionary<string, object?> body, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<EsimLinkResponse> CreateInstallGuideAsync(IDictionary<string, object?> body, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<EsimLinkResponse>(HttpMethod.Post, "/api/esim/link", null, RoamifyHttp.Require(body, nameof(body)), options, cancellationToken);
 
         /// <summary>Get eSIM events (<c>GET /api/esim/events</c>, operation <c>getEsimEvents</c>).</summary>

@@ -80,7 +80,7 @@ How calls are shaped:
   `client.orders.create(Roamify::CreateEsimOrderRequest.new(items: [...], reference_id: "my-order-1001"))`.
 - Per-call options: `request_options: { timeout: 120 }`.
 - Model attributes are snake_case (`package_id`, `reference_id`); `to_hash` gives the API's JSON back.
-- `client.esims.apply` and `client.esims.list` return `data` as plain JSON (a Hash or an Array), depending on the
+- `client.esims.provision` and `client.esims.list` return `data` as plain JSON (a Hash or an Array), depending on the
   request.
 - Unknown fields in an answer never fail decoding (the models skip them).
 
@@ -88,23 +88,23 @@ How calls are shaped:
 
 | Resource | Method | HTTP |
 |---|---|---|
-| `health` | `get` | `GET /api/health` |
+| `health` | `check` | `GET /api/health` |
 | `esims` | `list_countries(geography:)` | `GET /api/esim/countries` |
 | `esims` | `list_packages(page:, page_size:, country:, country_code:, code:, geography:, days:, gbs:, is_unlimited:, package_id:)` | `GET /api/esim/packages` |
-| `esims` | `list_compatible_devices` | `GET /api/compatible-devices` |
-| `esims` | `apply(body)` | `POST /api/esim/apply` |
+| `esims` | `list_devices` | `GET /api/compatible-devices` |
+| `esims` | `provision(body)` | `POST /api/esim/apply` |
 | `esims` | `get(iccid:, esim_id:)` | `GET /api/esim` |
 | `esims` | `list(status:, limit:, reference_id:)` | `GET /api/esims` |
 | `esims` | `get_usage(iccid:)` | `GET /api/esim/usage` |
-| `esims` | `get_usage_details(iccid:)` | `GET /api/esim/usage/details` |
-| `esims` | `list_top_up_packages(iccid:, days:, gbs:, is_unlimited:, package_id:)` | `GET /api/esim/topup/packages` |
-| `esims` | `list_history(iccid:)` | `GET /api/esim/history` |
+| `esims` | `get_usage_records(iccid:)` | `GET /api/esim/usage/details` |
+| `esims` | `list_top_ups(iccid:, days:, gbs:, is_unlimited:, package_id:)` | `GET /api/esim/topup/packages` |
+| `esims` | `list_package_history(iccid:)` | `GET /api/esim/history` |
 | `esims` | `send_sms(body)` | `POST /api/esim/sms` |
-| `esims` | `create_link(body)` | `POST /api/esim/link` |
+| `esims` | `create_install_guide(body)` | `POST /api/esim/link` |
 | `esims` | `list_events(iccid:, esim_id:, reference_id:)` | `GET /api/esim/events` |
 | `orders` | `create(body)` | `POST /api/esim/order` |
 | `orders` | `create_instant(body)` | `POST /api/esim/order/instant` |
-| `orders` | `create_top_up(body)` | `POST /api/esim/order/topup` |
+| `orders` | `top_up(body)` | `POST /api/esim/order/topup` |
 | `orders` | `get(order_id:, reference_id:)` | `GET /api/esim/order` |
 | `orders` | `list(status:, limit:)` | `GET /api/esim/orders` |
 | `balance` | `get` | `GET /api/balance` |
@@ -114,7 +114,7 @@ How calls are shaped:
 | `vouchers` | `get_by_code(code)` | `GET /api/esim/voucher/code/{code}` |
 | `vouchers` | `revoke(voucher_id)` | `PUT /api/esim/voucher/{voucherId}/revoke` |
 | `refunds` | `create(body)` | `POST /api/refund` |
-| `refunds` | `create_bulk(body)` | `POST /api/refund/bulk` |
+| `refunds` | `create_many(body)` | `POST /api/refund/bulk` |
 | `refunds` | `get(refund_id:, esim_id:, iccid:)` | `GET /api/refund` |
 | `refunds` | `list(status:, iccid:, esim_id:, limit:, cursor:)` | `GET /api/refunds` |
 | `refunds` | `cancel(refund_id)` | `PUT /api/refund/{refundId}/cancel` |
@@ -124,16 +124,16 @@ How calls are shaped:
 | `insurance` | `create_order(body)` | `POST /api/insurance/order` |
 | `insurance` | `get_order(order_id:, reference_id:)` | `GET /api/insurance/order` |
 | `insurance` | `list_orders(status:, limit:)` | `GET /api/insurance/orders` |
-| `insurance` | `apply(body)` | `POST /api/insurance/apply` |
+| `insurance` | `issue_policy(body)` | `POST /api/insurance/apply` |
 | `insurance` | `get_policy(policy_id:)` | `GET /api/insurance/policy` |
 | `insurance` | `list_policies(order_id:, status:, limit:)` | `GET /api/insurance/policies` |
-| `exchange_rates` | `list_currencies` | `GET /api/currencies` |
-| `exchange_rates` | `get(source:, target:, datetime:, from:, to:, interval:)` | `GET /api/rates` |
-| `affiliate` | `list_packages(partner_slug, country_code:, country:, code:, geography:, days:, gbs:, is_unlimited:, package_id:)` | `GET /api/esim/{partnerSlug}/packages` |
+| `rates` | `list_currencies` | `GET /api/currencies` |
+| `rates` | `get(source:, target:, datetime:, from:, to:, interval:)` | `GET /api/rates` |
+| `affiliate` | `list_links(partner_slug, country_code:, country:, code:, geography:, days:, gbs:, is_unlimited:, package_id:)` | `GET /api/esim/{partnerSlug}/packages` |
 
-All keyword arguments are optional except `iccid:` on `get_usage`, `get_usage_details`, `list_top_up_packages` and
-`list_history`, `package_id:` on `insurance.get_package` and `policy_id:` on `insurance.get_policy`.
-`health.get`, `esims.list_countries` and `insurance.list_countries` are public endpoints; the token is sent anyway
+All keyword arguments are optional except `iccid:` on `get_usage`, `get_usage_records`, `list_top_ups` and
+`list_package_history`, `package_id:` on `insurance.get_package` and `policy_id:` on `insurance.get_policy`.
+`health.check`, `esims.list_countries` and `insurance.list_countries` are public endpoints; the token is sent anyway
 and ignored there.
 
 ## Errors

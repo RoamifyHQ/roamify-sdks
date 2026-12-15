@@ -109,7 +109,7 @@ class Roamify:
     vouchers: "VouchersResource"
     refunds: "RefundsResource"
     insurance: "InsuranceResource"
-    exchange_rates: "ExchangeRatesResource"
+    rates: "RatesResource"
     affiliate: "AffiliateResource"
 
     def __init__(
@@ -154,7 +154,7 @@ class Roamify:
         self.vouchers = VouchersResource(self)
         self.refunds = RefundsResource(self)
         self.insurance = InsuranceResource(self)
-        self.exchange_rates = ExchangeRatesResource(self)
+        self.rates = RatesResource(self)
         self.affiliate = AffiliateResource(self)
 
     def __repr__(self) -> str:
@@ -214,8 +214,8 @@ class _Resource:
 class HealthResource(_Resource):
     """``client.health``"""
 
-    def get(self, *, timeout: Optional[float] = None) -> HealthResponse:
-        """Health check. ``GET /api/health`` (getHealth)."""
+    def check(self, *, timeout: Optional[float] = None) -> HealthResponse:
+        """Check API health. ``GET /api/health`` (getHealth)."""
         return self._call(HealthApi, "get_health", timeout)
 
 
@@ -260,14 +260,14 @@ class EsimsResource(_Resource):
             package_id=package_id,
         )
 
-    def list_compatible_devices(self, *, timeout: Optional[float] = None) -> CompatibleDevicesResponse:
-        """Get eSIM compatible devices. ``GET /api/compatible-devices`` (getCompatibleDevices)."""
+    def list_devices(self, *, timeout: Optional[float] = None) -> CompatibleDevicesResponse:
+        """List devices that support eSIM. ``GET /api/compatible-devices`` (getCompatibleDevices)."""
         return self._call(ESIMCatalogApi, "get_compatible_devices", timeout)
 
-    def apply(
+    def provision(
         self, body: Union[ApplyEsimProfileRequest, Dict[str, Any]], *, timeout: Optional[float] = None
     ) -> ApplyEsimProfileResponse:
-        """Generate eSIM profile. ``POST /api/esim/apply`` (applyEsimProfile)."""
+        """Provision an eSIM profile. ``POST /api/esim/apply`` (applyEsimProfile)."""
         return self._call(ESIMsApi, "apply_esim_profile", timeout, apply_esim_profile_request=body)
 
     def get(
@@ -291,11 +291,11 @@ class EsimsResource(_Resource):
         """Get eSIM usage. ``GET /api/esim/usage`` (getEsimUsage)."""
         return self._call(ESIMsApi, "get_esim_usage", timeout, iccid=iccid)
 
-    def get_usage_details(self, *, iccid: str, timeout: Optional[float] = None) -> EsimUsageDetailsResponse:
-        """Get eSIM usage details. ``GET /api/esim/usage/details`` (getEsimUsageDetails)."""
+    def get_usage_records(self, *, iccid: str, timeout: Optional[float] = None) -> EsimUsageDetailsResponse:
+        """Get an eSIM's detailed usage records. ``GET /api/esim/usage/details`` (getEsimUsageDetails)."""
         return self._call(ESIMsApi, "get_esim_usage_details", timeout, iccid=iccid)
 
-    def list_top_up_packages(
+    def list_top_ups(
         self,
         *,
         iccid: str,
@@ -305,7 +305,7 @@ class EsimsResource(_Resource):
         package_id: Optional[str] = None,
         timeout: Optional[float] = None,
     ) -> TopUpPackagesResponse:
-        """Get eSIM compatible top-ups. ``GET /api/esim/topup/packages`` (getCompatibleTopUpPackages)."""
+        """List top-up packages for an eSIM. ``GET /api/esim/topup/packages`` (getCompatibleTopUpPackages)."""
         return self._call(
             ESIMsApi,
             "get_compatible_top_up_packages",
@@ -317,8 +317,8 @@ class EsimsResource(_Resource):
             package_id=package_id,
         )
 
-    def list_history(self, *, iccid: str, timeout: Optional[float] = None) -> EsimPackagesHistoryResponse:
-        """Get eSIM packages history. ``GET /api/esim/history`` (getEsimPackagesHistory)."""
+    def list_package_history(self, *, iccid: str, timeout: Optional[float] = None) -> EsimPackagesHistoryResponse:
+        """List an eSIM's package history. ``GET /api/esim/history`` (getEsimPackagesHistory)."""
         return self._call(ESIMsApi, "get_esim_packages_history", timeout, iccid=iccid)
 
     def send_sms(
@@ -327,10 +327,10 @@ class EsimsResource(_Resource):
         """Send SMS. ``POST /api/esim/sms`` (sendEsimSms)."""
         return self._call(ESIMsApi, "send_esim_sms", timeout, send_esim_sms_request=body)
 
-    def create_link(
+    def create_install_guide(
         self, body: Union[CreateEsimLinkRequest, Dict[str, Any]], *, timeout: Optional[float] = None
     ) -> EsimLinkResponse:
-        """Generate eSIMs Link. ``POST /api/esim/link`` (createEsimLink)."""
+        """Create a hosted installation guide link. ``POST /api/esim/link`` (createEsimLink)."""
         return self._call(ESIMsApi, "create_esim_link", timeout, create_esim_link_request=body)
 
     def list_events(
@@ -360,10 +360,10 @@ class OrdersResource(_Resource):
         """Create instant eSIM order. ``POST /api/esim/order/instant`` (createInstantEsimOrder)."""
         return self._call(OrdersApi, "create_instant_esim_order", timeout, create_esim_order_request=body)
 
-    def create_top_up(
+    def top_up(
         self, body: Union[CreateTopUpOrderRequest, Dict[str, Any]], *, timeout: Optional[float] = None
     ) -> EsimOrderResponse:
-        """Create top-up order. ``POST /api/esim/order/topup`` (createTopUpOrder)."""
+        """Top up an existing eSIM. ``POST /api/esim/order/topup`` (createTopUpOrder)."""
         return self._call(OrdersApi, "create_top_up_order", timeout, create_top_up_order_request=body)
 
     def get(
@@ -442,10 +442,10 @@ class RefundsResource(_Resource):
         """Create a refund request. ``POST /api/refund`` (createRefundRequest)."""
         return self._call(RefundsApi, "create_refund_request", timeout, create_refund_request=body)
 
-    def create_bulk(
+    def create_many(
         self, body: Union[CreateBulkRefundRequest, Dict[str, Any]], *, timeout: Optional[float] = None
     ) -> BulkRefundResponse:
-        """Create refund requests in bulk. ``POST /api/refund/bulk`` (createBulkRefundRequests)."""
+        """Create many refund requests in one call. ``POST /api/refund/bulk`` (createBulkRefundRequests)."""
         return self._call(RefundsApi, "create_bulk_refund_requests", timeout, create_bulk_refund_request=body)
 
     def get(
@@ -543,10 +543,10 @@ class InsuranceResource(_Resource):
         """Get insurance orders. ``GET /api/insurance/orders`` (listInsuranceOrders)."""
         return self._call(InsuranceApi, "list_insurance_orders", timeout, status=status, limit=limit)
 
-    def apply(
+    def issue_policy(
         self, body: Union[ApplyInsuranceRequest, Dict[str, Any]], *, timeout: Optional[float] = None
     ) -> InsurancePolicyResponse:
-        """Apply insurance. ``POST /api/insurance/apply`` (applyInsurance)."""
+        """Issue a reserved insurance policy to a named traveller. ``POST /api/insurance/apply`` (applyInsurance)."""
         return self._call(InsuranceApi, "apply_insurance", timeout, apply_insurance_request=body)
 
     def get_policy(self, *, policy_id: str, timeout: Optional[float] = None) -> InsurancePolicyResponse:
@@ -567,8 +567,8 @@ class InsuranceResource(_Resource):
         )
 
 
-class ExchangeRatesResource(_Resource):
-    """``client.exchange_rates``"""
+class RatesResource(_Resource):
+    """``client.rates``"""
 
     def list_currencies(self, *, timeout: Optional[float] = None) -> CurrenciesResponse:
         """Get supported currencies. ``GET /api/currencies`` (getCurrencies)."""
@@ -602,7 +602,7 @@ class ExchangeRatesResource(_Resource):
 class AffiliateResource(_Resource):
     """``client.affiliate``"""
 
-    def list_packages(
+    def list_links(
         self,
         partner_slug: str,
         *,
@@ -616,7 +616,10 @@ class AffiliateResource(_Resource):
         package_id: Optional[str] = None,
         timeout: Optional[float] = None,
     ) -> AffiliatePackagesResponse:
-        """Get affiliate links. ``GET /api/esim/{partnerSlug}/packages`` (getAffiliatePackages)."""
+        """List packages with your affiliate referral links.
+
+        ``GET /api/esim/{partnerSlug}/packages`` (getAffiliatePackages).
+        """
         return self._call(
             AffiliateApi,
             "get_affiliate_packages",

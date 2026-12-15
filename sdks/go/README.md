@@ -89,7 +89,7 @@ How calls are shaped:
   sent; use `roamify.PtrString`, `roamify.PtrInt32`, `roamify.PtrFloat64` and `roamify.PtrBool` to set one.
 - A request body is the generated request model (`roamify.CreateEsimOrderRequest`, ...).
 - Per-call options come last: `roamify.WithRequestTimeout(2*time.Minute)`.
-- `client.Esims.Apply` and `client.Esims.List` return `Data` as plain JSON (`interface{}`): one eSIM or a list,
+- `client.Esims.Provision` and `client.Esims.List` return `Data` as plain JSON (`interface{}`): one eSIM or a list,
   depending on the request.
 - Unknown fields in an answer never fail decoding; they are kept in each model's `AdditionalProperties`.
 
@@ -97,23 +97,23 @@ How calls are shaped:
 
 | Resource | Method | HTTP |
 |---|---|---|
-| `Health` | `Get(ctx)` | `GET /api/health` |
+| `Health` | `Check(ctx)` | `GET /api/health` |
 | `Esims` | `ListCountries(ctx, *EsimsListCountriesParams)` | `GET /api/esim/countries` |
 | `Esims` | `ListPackages(ctx, *EsimsListPackagesParams)` | `GET /api/esim/packages` |
-| `Esims` | `ListCompatibleDevices(ctx)` | `GET /api/compatible-devices` |
-| `Esims` | `Apply(ctx, ApplyEsimProfileRequest)` | `POST /api/esim/apply` |
+| `Esims` | `ListDevices(ctx)` | `GET /api/compatible-devices` |
+| `Esims` | `Provision(ctx, ApplyEsimProfileRequest)` | `POST /api/esim/apply` |
 | `Esims` | `Get(ctx, *EsimsGetParams)` | `GET /api/esim` |
 | `Esims` | `List(ctx, *EsimsListParams)` | `GET /api/esims` |
 | `Esims` | `GetUsage(ctx, *EsimsGetUsageParams)` | `GET /api/esim/usage` |
-| `Esims` | `GetUsageDetails(ctx, *EsimsGetUsageDetailsParams)` | `GET /api/esim/usage/details` |
-| `Esims` | `ListTopUpPackages(ctx, *EsimsListTopUpPackagesParams)` | `GET /api/esim/topup/packages` |
-| `Esims` | `ListHistory(ctx, *EsimsListHistoryParams)` | `GET /api/esim/history` |
+| `Esims` | `GetUsageRecords(ctx, *EsimsGetUsageRecordsParams)` | `GET /api/esim/usage/details` |
+| `Esims` | `ListTopUps(ctx, *EsimsListTopUpsParams)` | `GET /api/esim/topup/packages` |
+| `Esims` | `ListPackageHistory(ctx, *EsimsListPackageHistoryParams)` | `GET /api/esim/history` |
 | `Esims` | `SendSms(ctx, SendEsimSmsRequest)` | `POST /api/esim/sms` |
-| `Esims` | `CreateLink(ctx, CreateEsimLinkRequest)` | `POST /api/esim/link` |
+| `Esims` | `CreateInstallGuide(ctx, CreateEsimLinkRequest)` | `POST /api/esim/link` |
 | `Esims` | `ListEvents(ctx, *EsimsListEventsParams)` | `GET /api/esim/events` |
 | `Orders` | `Create(ctx, CreateEsimOrderRequest)` | `POST /api/esim/order` |
 | `Orders` | `CreateInstant(ctx, CreateEsimOrderRequest)` | `POST /api/esim/order/instant` |
-| `Orders` | `CreateTopUp(ctx, CreateTopUpOrderRequest)` | `POST /api/esim/order/topup` |
+| `Orders` | `TopUp(ctx, CreateTopUpOrderRequest)` | `POST /api/esim/order/topup` |
 | `Orders` | `Get(ctx, *OrdersGetParams)` | `GET /api/esim/order` |
 | `Orders` | `List(ctx, *OrdersListParams)` | `GET /api/esim/orders` |
 | `Balance` | `Get(ctx)` | `GET /api/balance` |
@@ -123,7 +123,7 @@ How calls are shaped:
 | `Vouchers` | `GetByCode(ctx, code)` | `GET /api/esim/voucher/code/{code}` |
 | `Vouchers` | `Revoke(ctx, voucherId)` | `PUT /api/esim/voucher/{voucherId}/revoke` |
 | `Refunds` | `Create(ctx, CreateRefundRequest)` | `POST /api/refund` |
-| `Refunds` | `CreateBulk(ctx, CreateBulkRefundRequest)` | `POST /api/refund/bulk` |
+| `Refunds` | `CreateMany(ctx, CreateBulkRefundRequest)` | `POST /api/refund/bulk` |
 | `Refunds` | `Get(ctx, *RefundsGetParams)` | `GET /api/refund` |
 | `Refunds` | `List(ctx, *RefundsListParams)` | `GET /api/refunds` |
 | `Refunds` | `Cancel(ctx, refundId)` | `PUT /api/refund/{refundId}/cancel` |
@@ -133,14 +133,14 @@ How calls are shaped:
 | `Insurance` | `CreateOrder(ctx, CreateInsuranceOrderRequest)` | `POST /api/insurance/order` |
 | `Insurance` | `GetOrder(ctx, *InsuranceGetOrderParams)` | `GET /api/insurance/order` |
 | `Insurance` | `ListOrders(ctx, *InsuranceListOrdersParams)` | `GET /api/insurance/orders` |
-| `Insurance` | `Apply(ctx, ApplyInsuranceRequest)` | `POST /api/insurance/apply` |
+| `Insurance` | `IssuePolicy(ctx, ApplyInsuranceRequest)` | `POST /api/insurance/apply` |
 | `Insurance` | `GetPolicy(ctx, *InsuranceGetPolicyParams)` | `GET /api/insurance/policy` |
 | `Insurance` | `ListPolicies(ctx, *InsuranceListPoliciesParams)` | `GET /api/insurance/policies` |
-| `ExchangeRates` | `ListCurrencies(ctx)` | `GET /api/currencies` |
-| `ExchangeRates` | `Get(ctx, *ExchangeRatesGetParams)` | `GET /api/rates` |
-| `Affiliate` | `ListPackages(ctx, partnerSlug, *AffiliateListPackagesParams)` | `GET /api/esim/{partnerSlug}/packages` |
+| `Rates` | `ListCurrencies(ctx)` | `GET /api/currencies` |
+| `Rates` | `Get(ctx, *RatesGetParams)` | `GET /api/rates` |
+| `Affiliate` | `ListLinks(ctx, partnerSlug, *AffiliateListLinksParams)` | `GET /api/esim/{partnerSlug}/packages` |
 
-`Health.Get`, `Esims.ListCountries` and `Insurance.ListCountries` are public endpoints; the token is sent anyway and
+`Health.Check`, `Esims.ListCountries` and `Insurance.ListCountries` are public endpoints; the token is sent anyway and
 ignored there. The field docs on each `...Params` struct come from the API description.
 
 ## Errors

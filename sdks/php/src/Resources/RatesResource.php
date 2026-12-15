@@ -7,8 +7,8 @@ namespace Roamify\Resources;
 
 use Roamify\Transport;
 
-/** The `exchangeRates` resource of the Roamify client: 2 methods. */
-final class ExchangeRatesResource
+/** The `rates` resource of the Roamify client: 2 methods. */
+final class RatesResource
 {
     /** @internal Made by the Roamify client. */
     public function __construct(private readonly Transport $transport)

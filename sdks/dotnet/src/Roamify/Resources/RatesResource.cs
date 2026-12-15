@@ -9,12 +9,12 @@ using Roamify.Model;
 
 namespace Roamify
 {
-    /// <summary>Currencies and exchange rates. Reached through <see cref="RoamifyClient.ExchangeRates"/>.</summary>
-    public sealed class ExchangeRatesResource
+    /// <summary>Currencies and exchange rates. Reached through <see cref="RoamifyClient.Rates"/>.</summary>
+    public sealed class RatesResource
     {
         private readonly RoamifyHttp _http;
 
-        internal ExchangeRatesResource(RoamifyHttp http)
+        internal RatesResource(RoamifyHttp http)
         {
             _http = http;
         }
@@ -31,7 +31,7 @@ namespace Roamify
         /// <param name="cancellationToken">Cancels the call.</param>
         /// <param name="options">Per-call options such as the timeout.</param>
         /// <exception cref="RoamifyException">The API answered with a non-2xx status, or the request failed.</exception>
-        public Task<ExchangeRatesResponse> GetAsync(ExchangeRatesGetQuery? query = null, CancellationToken cancellationToken = default, RequestOptions? options = null)
+        public Task<ExchangeRatesResponse> GetAsync(RatesGetQuery? query = null, CancellationToken cancellationToken = default, RequestOptions? options = null)
             => _http.SendAsync<ExchangeRatesResponse>(HttpMethod.Get, "/api/rates", query, null, options, cancellationToken);
     }
 }

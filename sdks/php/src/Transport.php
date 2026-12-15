@@ -230,7 +230,7 @@ final class Transport
         return $value;
     }
 
-    /** The answer read as the route's response model; an untyped `data` (esims.apply, esims.list) stays plain JSON (arrays). */
+    /** The answer read as the route's response model; an untyped `data` (esims.provision, esims.list) stays plain JSON (arrays). */
     private static function read(ResponseInterface $response, string $type): mixed
     {
         $status = $response->getStatusCode();

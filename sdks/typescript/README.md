@@ -44,13 +44,13 @@ const order = await roamify.orders.create({
 });
 
 // 3. Generate the eSIM profile, then read its usage
-const applied = await roamify.esims.apply({ referenceId: 'my-order-1001' });
+const applied = await roamify.esims.provision({ referenceId: 'my-order-1001' });
 const esims = applied.data as Array<{ iccid: string }>; // one eSIM for esimId, an array for referenceId
 const usage = await roamify.esims.getUsage({ iccid: esims[0].iccid });
 console.log(order.data?.id, usage.data?.remainingData, usage.data?.allowedData);
 ```
 
-`orders.createInstant` orders and fulfils in one call (no `esims.apply`); give it a generous timeout.
+`orders.createInstant` orders and fulfils in one call (no `esims.provision`); give it a generous timeout.
 
 Options:
 
@@ -72,28 +72,28 @@ Every method takes its options last: `roamify.orders.createInstant(body, { timeo
 A path parameter is the first argument. Query parameters are one object with the API's own names
 (`{ countryCode: 'JP', pageSize: 50 }`). A request body is a plain object or the generated model type. Every
 call resolves to the API's whole answer, `{ status, data, ... }`, so top-level fields such as `pagination` stay
-reachable; fields the SDK does not know yet are kept as they are. `esims.apply` and `esims.list` return `data` as
+reachable; fields the SDK does not know yet are kept as they are. `esims.provision` and `esims.list` return `data` as
 plain JSON because its shape depends on what you send.
 
 | Resource | Method | HTTP |
 |---|---|---|
-| `health` | `get()` | `GET /api/health` |
+| `health` | `check()` | `GET /api/health` |
 | `esims` | `listCountries({ geography })` | `GET /api/esim/countries` |
 | | `listPackages({ countryCode, page, pageSize, ... })` | `GET /api/esim/packages` |
-| | `listCompatibleDevices()` | `GET /api/compatible-devices` |
-| | `apply({ esimId \| referenceId, startDate })` | `POST /api/esim/apply` |
+| | `listDevices()` | `GET /api/compatible-devices` |
+| | `provision({ esimId \| referenceId, startDate })` | `POST /api/esim/apply` |
 | | `get({ iccid \| esimId })` | `GET /api/esim` |
 | | `list({ status, limit, referenceId })` | `GET /api/esims` |
 | | `getUsage({ iccid })` | `GET /api/esim/usage` |
-| | `getUsageDetails({ iccid })` | `GET /api/esim/usage/details` |
-| | `listTopUpPackages({ iccid, ... })` | `GET /api/esim/topup/packages` |
-| | `listHistory({ iccid })` | `GET /api/esim/history` |
+| | `getUsageRecords({ iccid })` | `GET /api/esim/usage/details` |
+| | `listTopUps({ iccid, ... })` | `GET /api/esim/topup/packages` |
+| | `listPackageHistory({ iccid })` | `GET /api/esim/history` |
 | | `sendSms(body)` | `POST /api/esim/sms` |
-| | `createLink({ iccid \| esimId })` | `POST /api/esim/link` |
+| | `createInstallGuide({ iccid \| esimId })` | `POST /api/esim/link` |
 | | `listEvents({ iccid \| esimId \| referenceId })` | `GET /api/esim/events` |
 | `orders` | `create({ items, referenceId })` | `POST /api/esim/order` |
 | | `createInstant({ items, referenceId })` | `POST /api/esim/order/instant` |
-| | `createTopUp({ iccid, packageId, referenceId })` | `POST /api/esim/order/topup` |
+| | `topUp({ iccid, packageId, referenceId })` | `POST /api/esim/order/topup` |
 | | `get({ orderId \| referenceId })` | `GET /api/esim/order` |
 | | `list({ status, limit })` | `GET /api/esim/orders` |
 | `balance` | `get()` | `GET /api/balance` |
@@ -103,7 +103,7 @@ plain JSON because its shape depends on what you send.
 | | `getByCode(code)` | `GET /api/esim/voucher/code/{code}` |
 | | `revoke(voucherId)` | `PUT /api/esim/voucher/{voucherId}/revoke` |
 | `refunds` | `create(body)` | `POST /api/refund` |
-| | `createBulk(body)` | `POST /api/refund/bulk` |
+| | `createMany(body)` | `POST /api/refund/bulk` |
 | | `get({ refundId \| esimId \| iccid })` | `GET /api/refund` |
 | | `list({ status, iccid, esimId, limit, cursor })` | `GET /api/refunds` |
 | | `cancel(refundId)` | `PUT /api/refund/{refundId}/cancel` |
@@ -113,12 +113,12 @@ plain JSON because its shape depends on what you send.
 | | `createOrder(body)` | `POST /api/insurance/order` |
 | | `getOrder({ orderId \| referenceId })` | `GET /api/insurance/order` |
 | | `listOrders({ status, limit })` | `GET /api/insurance/orders` |
-| | `apply(body)` | `POST /api/insurance/apply` |
+| | `issuePolicy(body)` | `POST /api/insurance/apply` |
 | | `getPolicy({ policyId })` | `GET /api/insurance/policy` |
 | | `listPolicies({ orderId, status, limit })` | `GET /api/insurance/policies` |
-| `exchangeRates` | `listCurrencies()` | `GET /api/currencies` |
+| `rates` | `listCurrencies()` | `GET /api/currencies` |
 | | `get({ source, target, datetime, from, to, interval })` | `GET /api/rates` |
-| `affiliate` | `listPackages(partnerSlug, { countryCode, ... })` | `GET /api/esim/{partnerSlug}/packages` |
+| `affiliate` | `listLinks(partnerSlug, { countryCode, ... })` | `GET /api/esim/{partnerSlug}/packages` |
 
 `a | b` means "send exactly one of them". The full parameter and field lists are in the
 [API reference](https://docs.getroamify.com) and in the generated types (`EsimPackagesResponse`,
@@ -150,7 +150,7 @@ try {
 
 An unknown access token answers `404` (`API key not found`). The instant order's `400` carries a `recovery`
 object in `err.body` when the order was created but the eSIM needs a `startDate`: finish it with
-`esims.apply`.
+`esims.provision`.
 
 ## Retries
 
