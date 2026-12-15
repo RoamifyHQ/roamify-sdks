@@ -1,0 +1,38 @@
+# Hand-written files and generator output the SDK does not use.
+# The SDK uses only the generated models (src/Roamify/Model) and the JSON helpers they need
+# (Option, ClientUtils, date converters). The HTTP layer is the hand-written RoamifyClient.
+
+# Hand-written
+README.md
+CHANGELOG.md
+Roamify.sln
+.gitignore
+generate.sh
+src/Roamify/Roamify.csproj
+src/Roamify/Core/**
+src/Roamify/Resources/**
+tests/**
+
+# Not used: generated HTTP layer, DI extensions, test project, docs, CI config
+src/Roamify/Api/**
+src/Roamify/Extensions/**
+src/Roamify/README.md
+src/Roamify.Test/**
+src/Roamify/Client/ApiException.cs
+src/Roamify/Client/ApiFactory.cs
+src/Roamify/Client/ApiResponse`1.cs
+src/Roamify/Client/ApiResponseEventArgs.cs
+src/Roamify/Client/BearerToken.cs
+src/Roamify/Client/CookieContainer.cs
+src/Roamify/Client/ExceptionEventArgs.cs
+src/Roamify/Client/HostConfiguration.cs
+src/Roamify/Client/JsonSerializerOptionsProvider.cs
+src/Roamify/Client/RateLimitProvider`1.cs
+src/Roamify/Client/TokenBase.cs
+src/Roamify/Client/TokenContainer`1.cs
+src/Roamify/Client/TokenProvider`1.cs
+docs/**
+api/**
+appveyor.yml
+git_push.sh
+LICENSE

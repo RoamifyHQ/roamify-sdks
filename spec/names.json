@@ -1,0 +1,59 @@
+{
+  "$comment": "Client resource and method name for every operationId. Every SDK facade follows this table; tests check that each SDK covers all of it. Names are given in camelCase; each language converts them to its own convention.",
+  "resources": {
+    "health": { "get": "getHealth" },
+    "esims": {
+      "listCountries": "getEsimCountries",
+      "listPackages": "getEsimPackages",
+      "listCompatibleDevices": "getCompatibleDevices",
+      "apply": "applyEsimProfile",
+      "get": "getEsim",
+      "list": "listEsims",
+      "getUsage": "getEsimUsage",
+      "getUsageDetails": "getEsimUsageDetails",
+      "listTopUpPackages": "getCompatibleTopUpPackages",
+      "listHistory": "getEsimPackagesHistory",
+      "sendSms": "sendEsimSms",
+      "createLink": "createEsimLink",
+      "listEvents": "getEsimEvents"
+    },
+    "orders": {
+      "create": "createEsimOrder",
+      "createInstant": "createInstantEsimOrder",
+      "createTopUp": "createTopUpOrder",
+      "get": "getEsimOrder",
+      "list": "listEsimOrders"
+    },
+    "balance": { "get": "getBalance" },
+    "vouchers": {
+      "create": "createVouchers",
+      "list": "listVouchers",
+      "get": "getVoucher",
+      "getByCode": "getVoucherByCode",
+      "revoke": "revokeVoucher"
+    },
+    "refunds": {
+      "create": "createRefundRequest",
+      "createBulk": "createBulkRefundRequests",
+      "get": "getRefundRequest",
+      "list": "listRefundRequests",
+      "cancel": "cancelRefundRequest"
+    },
+    "insurance": {
+      "listCountries": "getInsuranceCountries",
+      "listPackages": "getInsurancePackages",
+      "getPackage": "getInsurancePackage",
+      "createOrder": "createInsuranceOrder",
+      "getOrder": "getInsuranceOrder",
+      "listOrders": "listInsuranceOrders",
+      "apply": "applyInsurance",
+      "getPolicy": "getInsurancePolicy",
+      "listPolicies": "listInsurancePolicies"
+    },
+    "exchangeRates": {
+      "listCurrencies": "getCurrencies",
+      "get": "getExchangeRates"
+    },
+    "affiliate": { "listPackages": "getAffiliatePackages" }
+  }
+}

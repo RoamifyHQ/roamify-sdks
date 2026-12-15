@@ -1,0 +1,33 @@
+name: Ruby SDK
+
+on:
+  push:
+    branches: [main]
+    paths: ["sdks/ruby/**", "spec/**", ".github/workflows/ruby.yml"]
+  pull_request:
+    paths: ["sdks/ruby/**", "spec/**", ".github/workflows/ruby.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["3.0", "3.3"]
+    defaults:
+      run:
+        working-directory: sdks/ruby
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+          working-directory: sdks/ruby
+      - name: Test
+        run: bundle exec rake test
+      - name: Build gem
+        run: gem build roamify.gemspec

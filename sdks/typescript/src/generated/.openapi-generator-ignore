@@ -1,0 +1,5 @@
+# openapi-generator writes this folder (src/generated/) only; scripts/generate.sh and
+# sdks/typescript/generate.sh empty it before regenerating. The hand-written client
+# (src/*.ts outside this folder, test/, package.json, README.md, CHANGELOG.md) lives
+# outside it, so regeneration never touches it. List a file here only if you add a
+# hand-written file inside src/generated/ (you should not need to).

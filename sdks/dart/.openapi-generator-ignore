@@ -1,0 +1,20 @@
+# Hand-written files and generator output the SDK does not use.
+# The SDK uses the generated models (lib/model, through lib/api.dart). The HTTP layer is the hand-written
+# Roamify client in lib/roamify.dart and lib/src/.
+
+# Hand-written
+README.md
+CHANGELOG.md
+pubspec.yaml
+analysis_options.yaml
+.gitignore
+generate.sh
+lib/roamify.dart
+lib/src/**
+test/**
+
+# Not used
+doc/**
+git_push.sh
+.travis.yml
+LICENSE

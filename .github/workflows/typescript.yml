@@ -1,0 +1,43 @@
+name: TypeScript SDK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sdks/typescript/**"
+      - "spec/**"
+      - ".github/workflows/typescript.yml"
+  pull_request:
+    paths:
+      - "sdks/typescript/**"
+      - "spec/**"
+      - ".github/workflows/typescript.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["18", "22"]
+    defaults:
+      run:
+        working-directory: sdks/typescript
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: sdks/typescript/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Load the ESM and CommonJS builds
+        run: |
+          node -e "const { Roamify, RoamifyError, Webhooks } = require('./dist/index.cjs'); if (!Roamify || !RoamifyError || !Webhooks) process.exit(1)"
+          node --input-type=module -e "import { Roamify, RoamifyError, Webhooks } from '@roamify/sdk'; if (!Roamify || !RoamifyError || !Webhooks) process.exit(1)"
+      - run: npm test

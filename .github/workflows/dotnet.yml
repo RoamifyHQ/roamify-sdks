@@ -1,0 +1,37 @@
+name: .NET SDK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sdks/dotnet/**"
+      - "spec/**"
+      - ".github/workflows/dotnet.yml"
+  pull_request:
+    paths:
+      - "sdks/dotnet/**"
+      - "spec/**"
+      - ".github/workflows/dotnet.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/dotnet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Restore
+        run: dotnet restore Roamify.sln
+      - name: Build
+        run: dotnet build Roamify.sln -c Release --no-restore
+      - name: Test
+        run: dotnet test Roamify.sln -c Release --no-build --verbosity normal
+      - name: Pack
+        run: dotnet pack src/Roamify/Roamify.csproj -c Release --no-build -o artifacts

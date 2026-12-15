@@ -1,0 +1,37 @@
+# Files the generator must not write or overwrite. Everything listed here is hand-written
+# (or not wanted in this gem); see AGENTS.md at the repository root.
+
+# Hand-written client
+lib/roamify.rb
+lib/roamify/client.rb
+lib/roamify/error.rb
+lib/roamify/resources.rb
+lib/roamify/retry_policy.rb
+lib/roamify/transport.rb
+lib/roamify/webhooks.rb
+roamify.gemspec
+Gemfile
+Gemfile.lock
+Rakefile
+README.md
+CHANGELOG.md
+generate.sh
+test/**
+
+# The generator's API classes and Faraday-based client: the hand-written client replaces them,
+# so the gem needs no HTTP library. Only the models (and their base class) are generated.
+lib/roamify/api/**
+lib/roamify/api_client.rb
+lib/roamify/api_error.rb
+lib/roamify/configuration.rb
+
+# Generator extras this gem does not ship
+.gitignore
+.gitlab-ci.yml
+.rspec
+.rubocop.yml
+.travis.yml
+git_push.sh
+spec/**
+docs/**
+LICENSE

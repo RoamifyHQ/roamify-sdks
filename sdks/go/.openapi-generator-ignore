@@ -1,0 +1,25 @@
+# Files the generator must not write or overwrite. Everything listed here is hand-written
+# (or not wanted in this SDK); see AGENTS.md at the repository root.
+
+# Hand-written client
+roamify.go
+resources.go
+errors.go
+retry.go
+webhooks.go
+*_test.go
+testdata/**
+go.mod
+go.sum
+README.md
+CHANGELOG.md
+generate.sh
+
+# Generator extras this SDK does not ship
+.gitignore
+.travis.yml
+git_push.sh
+api/**
+docs/**
+test/**
+LICENSE

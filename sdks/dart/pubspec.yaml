@@ -1,0 +1,24 @@
+# Hand-written (listed in .openapi-generator-ignore).
+name: roamify
+version: 0.1.0
+description: >-
+  Client library for the Roamify partner API: eSIM catalog and orders, eSIM profiles and usage, vouchers,
+  refunds, travel insurance, exchange rates and affiliate packages.
+homepage: https://github.com/RoamifyHQ/roamify-sdks
+repository: https://github.com/RoamifyHQ/roamify-sdks/tree/main/sdks/dart
+publish_to: none # not published yet
+
+environment:
+  sdk: ^3.0.0
+
+dependencies:
+  http: ^1.1.0
+  crypto: ^3.0.3
+  # Used by the generated models (lib/api.dart).
+  collection: ^1.17.0
+  intl: ">=0.18.0 <1.0.0"
+  meta: ^1.9.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.24.0

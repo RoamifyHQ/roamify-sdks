@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "roamify"
+version = "0.1.0"
+license = { text = "MIT" }
+description = "Official Python client for the Roamify partner API: eSIMs, orders, vouchers, refunds, insurance, exchange rates."
+readme = "README.md"
+requires-python = ">=3.9"
+keywords = ["roamify", "esim", "travel", "api", "sdk"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Typing :: Typed",
+  "Intended Audience :: Developers",
+  "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+  "urllib3>=2.1.0,<3",
+  "python-dateutil>=2.8.2",
+  "pydantic>=2,<3",
+  "typing-extensions>=4.7.1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+
+[project.urls]
+Homepage = "https://github.com/RoamifyHQ/roamify-sdks/tree/main/sdks/python"
+Repository = "https://github.com/RoamifyHQ/roamify-sdks"
+Issues = "https://github.com/RoamifyHQ/roamify-sdks/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["roamify"]
+
+[tool.hatch.build.targets.sdist]
+include = ["roamify", "README.md", "CHANGELOG.md", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+extend-exclude = ["roamify/_generated"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]

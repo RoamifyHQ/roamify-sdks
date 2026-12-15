@@ -1,0 +1,29 @@
+# openapi-generator writes only roamify/_generated/ here (models, API classes, ApiClient).
+# Everything below is hand-written (or not wanted) and must survive regeneration.
+
+# hand-written package files
+roamify/__init__.py
+roamify/*.py
+roamify/py.typed
+tests/**
+
+# hand-written project files
+README.md
+CHANGELOG.md
+pyproject.toml
+generate.sh
+.gitignore
+
+# generator extras this SDK does not use
+setup.py
+setup.cfg
+requirements.txt
+test-requirements.txt
+tox.ini
+git_push.sh
+.travis.yml
+.gitlab-ci.yml
+.github/**
+docs/**
+test/**
+LICENSE

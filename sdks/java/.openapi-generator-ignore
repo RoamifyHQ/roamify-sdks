@@ -1,0 +1,26 @@
+# Hand-written files: regeneration (generate.sh) never overwrites these.
+README.md
+CHANGELOG.md
+pom.xml
+.gitignore
+generate.sh
+docs/**
+src/test/**
+src/main/java/com/getroamify/sdk/*.java
+src/main/java/com/getroamify/sdk/params/**
+src/main/java/com/getroamify/sdk/resources/**
+
+# Generator output this Maven project does not use.
+.github/**
+.travis.yml
+build.gradle
+build.sbt
+settings.gradle
+gradle.properties
+gradle/**
+gradlew
+gradlew.bat
+git_push.sh
+api/**
+src/main/AndroidManifest.xml
+LICENSE

@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+First release of `roamify`.
+
+- `Roamify` client with the resources `health`, `esims`, `orders`, `balance`, `vouchers`, `refunds`, `insurance`,
+  `exchange_rates` and `affiliate`, covering the 42 operations of the partner API.
+- Production (default) and Development environments, `base_url` override, `ROAMIFY_API_KEY` default.
+- Bearer auth and `User-Agent: roamify-python/0.1.0` on every request.
+- One error type, `RoamifyError` (`status`, `message`, `code`, `body`, `headers`).
+- Opt-in retries (`max_retries`): `429` on every method; network errors and `5xx` on `GET` only.
+- Per-request timeout (default 60 s), snake_case keyword arguments for query parameters.
+- `Webhooks.verify_signature` for `X-Roamify-Signature`.
+- Typed pydantic v2 models in `roamify.models`.

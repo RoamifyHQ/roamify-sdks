@@ -1,0 +1,22 @@
+# Hand-written files: regeneration (generate.sh) never overwrites these.
+README.md
+CHANGELOG.md
+composer.json
+phpunit.xml.dist
+.gitignore
+.php-cs-fixer.dist.php
+generate.sh
+src/Roamify.php
+src/RoamifyException.php
+src/Retry.php
+src/Webhooks.php
+src/Transport.php
+src/Resources/**
+tests/**
+docs/**
+test/**
+
+# Generator output not used here.
+.travis.yml
+git_push.sh
+LICENSE

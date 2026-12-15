@@ -1,0 +1,26 @@
+name: java
+
+on:
+  push:
+    paths: ['sdks/java/**', 'spec/**', '.github/workflows/java.yml']
+  pull_request:
+    paths: ['sdks/java/**', 'spec/**', '.github/workflows/java.yml']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['11', '21']
+    defaults:
+      run:
+        working-directory: sdks/java
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - run: mvn -B -q verify

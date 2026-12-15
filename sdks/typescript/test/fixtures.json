@@ -1,0 +1,100 @@
+{
+  "packages": {
+    "status": "success",
+    "futureTopLevel": "ignored by older clients",
+    "data": {
+      "packages": [
+        {
+          "id": "japan-esims",
+          "countryName": "Japan",
+          "countryCode": "JP",
+          "countrySlug": "japan",
+          "region": "Asia",
+          "geography": "local",
+          "minPrice": 3.5,
+          "maxPrice": 42,
+          "image": "https://example.com/flags/japan.png",
+          "signals": [{ "code": "JP", "name": "Japan", "networks": ["4G", "5G"], "carriers": ["SoftBank"] }],
+          "packages": [
+            {
+              "packageId": "esim-japan-7days-3gb-all",
+              "package": "3 GB - 7 Days",
+              "plan": "data-only",
+              "activation": "first-use",
+              "day": 7,
+              "price": 6.5,
+              "isUnlimited": false,
+              "isAPNAutomatic": true,
+              "apn": null,
+              "dataAmount": 3072,
+              "dataUnit": "MB",
+              "withHotspot": true,
+              "withThrottle": false,
+              "notes": [],
+              "futurePackageField": { "nested": true }
+            }
+          ]
+        }
+      ]
+    },
+    "pagination": { "page": 1, "pageSize": 50, "totalItems": 1, "totalPages": 1, "hasNextPage": false, "hasPreviousPage": false }
+  },
+  "order": {
+    "status": "success",
+    "data": {
+      "id": "ord_7f3c1a",
+      "referenceId": "my-order-1001",
+      "orderType": "esim",
+      "status": "completed",
+      "total": 6.5,
+      "currency": "USD",
+      "createdAt": 1765780000,
+      "updatedAt": 1765780002,
+      "items": [
+        {
+          "esimId": "esim_91ab",
+          "packageId": "esim-japan-7days-3gb-all",
+          "package": "3 GB - 7 Days",
+          "type": "esim",
+          "price": 6.5,
+          "currency": "USD",
+          "createdAt": 1765780000,
+          "updatedAt": 1765780002
+        }
+      ],
+      "futureOrderField": 1
+    }
+  },
+  "usage": {
+    "status": "success",
+    "data": {
+      "id": "esim_91ab",
+      "iccid": "8988000000000000001",
+      "status": "active",
+      "startedAt": 1765780100,
+      "expiredAt": 1766384900,
+      "allowedData": 3072,
+      "remainingData": 2048.5,
+      "allowedSms": null,
+      "remainingSms": null,
+      "allowedVoice": null,
+      "remainingVoice": null,
+      "futureUsageField": "x"
+    }
+  },
+  "rates": {
+    "status": "success",
+    "data": [
+      { "source": "USD", "target": "EUR", "rate": 0.9312, "datetime": "2026-12-15T00:00:00Z" },
+      { "source": "USD", "target": "JPY", "rate": 151.2, "datetime": "2026-12-15T00:00:00Z", "futureRateField": true }
+    ]
+  },
+  "esimsArray": {
+    "status": "success",
+    "data": [{ "id": "esim_91ab", "iccid": "8988000000000000001", "status": "active" }]
+  },
+  "esimsByReference": {
+    "status": "success",
+    "data": { "esims": [{ "id": "esim_91ab", "iccid": "8988000000000000001", "status": "active" }] }
+  }
+}

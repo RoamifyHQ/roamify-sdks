@@ -1,0 +1,13 @@
+.cache/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+vendor/
+target/
+bin/
+obj/
+.dart_tool/
+.idea/
+.vscode/
+.DS_Store
