@@ -18,7 +18,9 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Python 3.9 has no prebuilt runner image on ubuntu-latest (26.04), so
+    # the matrix pins ubuntu-24.04 to keep testing the oldest supported version.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
