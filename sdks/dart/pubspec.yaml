@@ -6,7 +6,6 @@ description: >-
   refunds, travel insurance, exchange rates and affiliate packages.
 homepage: https://github.com/RoamifyHQ/roamify-sdks
 repository: https://github.com/RoamifyHQ/roamify-sdks/tree/main/sdks/dart
-publish_to: none # not published yet
 
 environment:
   sdk: ^3.0.0

@@ -1,0 +1,162 @@
+# Publishes one SDK to its package registry, then tags the commit
+# sdks/<sdk>/v<version>. Run it from the Actions tab ("Run workflow").
+# One-time registry setup for each SDK is in PUBLISHING.md.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      sdk:
+        description: SDK to publish
+        required: true
+        type: choice
+        options: [go, typescript, python, ruby, dotnet, java, php]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.sdk }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write # push the release tag
+      id-token: write # PyPI trusted publishing and npm provenance
+    defaults:
+      run:
+        working-directory: sdks/${{ inputs.sdk }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read the version
+        id: version
+        run: |
+          case "${{ inputs.sdk }}" in
+            go)         v=$(sed -n 's/^const Version = "\(.*\)"/\1/p' roamify.go) ;;
+            typescript) v=$(node -p "require('./package.json').version") ;;
+            python)     v=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml) ;;
+            ruby)       v=$(ruby -e 'print Gem::Specification.load("roamify.gemspec").version') ;;
+            dotnet)     v=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/Roamify/Roamify.csproj) ;;
+            java)       v=$(sed -n '0,/<version>/s:.*<version>\(.*\)</version>.*:\1:p' pom.xml) ;;
+            php)        v=$(sed -n 's/.*"version": "\(.*\)".*/\1/p' composer.json) ;;
+          esac
+          if [ -z "$v" ]; then echo "Could not read the ${{ inputs.sdk }} version"; exit 1; fi
+          tag="sdks/${{ inputs.sdk }}/v$v"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag already exists. Bump the version first."; exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      # ---- TypeScript: npm -------------------------------------------------
+      - if: inputs.sdk == 'typescript'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: https://registry.npmjs.org
+      - if: inputs.sdk == 'typescript'
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+          npm test
+          npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      # ---- Python: PyPI (trusted publishing, no token) ---------------------
+      - if: inputs.sdk == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - if: inputs.sdk == 'python'
+        run: |
+          python -m pip install --upgrade pip build
+          python -m pip install -e ".[test]"
+          python -m pytest -q
+          python -m build
+      - if: inputs.sdk == 'python'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: sdks/python/dist
+
+      # ---- Ruby: RubyGems --------------------------------------------------
+      - if: inputs.sdk == 'ruby'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: sdks/ruby
+      - if: inputs.sdk == 'ruby'
+        run: |
+          bundle exec rake test
+          gem build roamify.gemspec
+          gem push "roamify-${{ steps.version.outputs.version }}.gem"
+        env:
+          GEM_HOST_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
+
+      # ---- .NET: NuGet -----------------------------------------------------
+      - if: inputs.sdk == 'dotnet'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - if: inputs.sdk == 'dotnet'
+        run: |
+          dotnet test Roamify.sln -c Release
+          dotnet pack src/Roamify/Roamify.csproj -c Release -o artifacts
+          dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+
+      # ---- Java: Maven Central ---------------------------------------------
+      - if: inputs.sdk == 'java'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          server-id: central
+          server-username: MAVEN_CENTRAL_USERNAME
+          server-password: MAVEN_CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+      - if: inputs.sdk == 'java'
+        run: mvn -B -P release deploy
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+
+      # ---- PHP: Packagist reads RoamifyHQ/roamify-php ----------------------
+      # Packagist needs composer.json at the root of a repository, so this
+      # copies sdks/php into its own repository and tags it there.
+      - if: inputs.sdk == 'php'
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git subtree split --prefix sdks/php -b php-split
+          remote="https://x-access-token:${PHP_SPLIT_TOKEN}@github.com/RoamifyHQ/roamify-php.git"
+          git push "$remote" php-split:main
+          git tag "v${{ steps.version.outputs.version }}" php-split
+          git push "$remote" "v${{ steps.version.outputs.version }}"
+        env:
+          PHP_SPLIT_TOKEN: ${{ secrets.PHP_SPLIT_TOKEN }}
+
+      # ---- Every SDK: tag the release in this repository -------------------
+      - name: Tag the release
+        working-directory: .
+        run: |
+          git tag "${{ steps.version.outputs.tag }}"
+          git push origin "${{ steps.version.outputs.tag }}"
+
+      # Go has no upload step: the tag is the release. This asks the Go module
+      # proxy to fetch it so it shows up on pkg.go.dev right away.
+      - if: inputs.sdk == 'go'
+        run: curl -fsS "https://proxy.golang.org/github.com/!roamify!h!q/roamify-sdks/sdks/go/@v/v${{ steps.version.outputs.version }}.info"
