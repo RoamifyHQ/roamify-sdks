@@ -1,13 +1,59 @@
 # Publishing the SDKs
 
-Every SDK except Dart is published by the **Release** workflow
-(`.github/workflows/release.yml`): open the Actions tab, pick Release, choose
-the SDK and press "Run workflow". It runs that SDK's tests, uploads the
-package, and tags the commit `sdks/<sdk>/v<version>`. The version comes from
-the SDK's own package file, so bump it there before the next release.
+All eight SDKs share one version number and are released together, with one command run from an
+up-to-date, clean `main`:
 
-Each registry needs a one-time setup first. Secrets go in this repository's
-Settings > Secrets and variables > Actions (or on the `release` environment).
+```bash
+scripts/release.sh 0.2.0
+```
+
+1. It writes `0.2.0` everywhere the version appears (`scripts/version.py set 0.2.0`: package files,
+   version constants, generator options, tests, READMEs) and turns the `## Unreleased` heading of each
+   SDK's `CHANGELOG.md` into `## 0.2.0 (<date>)`.
+2. It shows how many files changed and asks. On yes it commits `Release 0.2.0` and pushes it to
+   `main`. That push needs someone who may bypass the `main` ruleset (an admin), as for any direct
+   push to `main`.
+3. It starts the **Release** workflow (`.github/workflows/release.yml`) and follows it to the end.
+   The workflow runs every SDK's CI workflow on that commit, and only when all of them pass does it
+   put each SDK on its registry and tag the commit `sdks/<sdk>/v0.2.0`. The run's summary lists every
+   package with a link.
+4. npm only stages the TypeScript SDK. A maintainer approves it under Staged Packages on npmjs.com,
+   with two-factor, and only then is it on npm. While it waits, the script ends with this reminder.
+
+The version is a plain `X.Y.Z`, higher than the current one (`python3 scripts/version.py show`).
+Add `--yes` to skip the question.
+
+## Release notes
+
+While you work, write the changes of an SDK under a `## Unreleased` heading at the top of its
+`CHANGELOG.md`. At release time that heading gets the version and the date. A changelog without one
+gets an entry saying the SDK has no changes in this version; the script names those SDKs before it
+asks, so you can still stop and write the notes.
+
+## When a release stops half way
+
+If a test fails, nothing is published. Fix `main` and run the same command again.
+
+If a registry fails (an outage, an expired token), fix the cause and run the same command again.
+`main` already carries the version, so the command only starts the workflow, which asks each
+registry whether it already has the version and publishes only the missing packages. Every SDK of a
+version is built from the same commit: once one SDK is tagged, the others are built from the tagged
+commit. So when the fix needs a code change, release the next version (`0.2.1`) instead. For a
+passing hiccup, "Re-run failed jobs" on the run works too.
+
+npm shows a staged version only after its approval, so the workflow takes the tag
+`sdks/typescript/v0.2.0` without the version on npm to mean "staged, waiting for approval" and does
+not stage it again. If that staged version is gone without being approved, delete the tag and run the
+command again to stage it anew.
+
+The workflow can also be started by hand from the Actions tab (Release > Run workflow, with the
+version) once `main` carries that version.
+
+## One-time setup per registry
+
+Secrets go in this repository's Settings > Secrets and variables > Actions (or on the `release`
+environment). The trusted publishers below name the workflow file `release.yml` and the environment
+`release`; renaming either breaks them.
 
 | SDK | Registry | Package | One-time setup |
 | --- | --- | --- | --- |
@@ -16,10 +62,14 @@ Settings > Secrets and variables > Actions (or on the `release` environment).
 | Python | PyPI | `roamify` | On pypi.org, Account settings > Publishing > add a pending publisher: owner `RoamifyHQ`, repository `roamify-sdks`, workflow `release.yml`, environment `release`. No token needed. |
 | Ruby | RubyGems | `roamify` | Trusted publishing, no secret. Turn on MFA on the rubygems.org account, because the gem requires it. Before the first release, add a pending trusted publisher on rubygems.org (Settings, Pending Trusted Publishers): gem `roamify`, owner `RoamifyHQ`, repository `roamify-sdks`, workflow `release.yml`, environment `release`. The first push also needs that account's ID as the action's `owner` input (shown on the same page); later pushes don't. |
 | .NET | NuGet | `Roamify` | Trusted publishing: a policy on nuget.org, owned by the Roamify organization, trusts `release.yml` in the `release` environment. No API key is stored. The workflow logs in as the NuGet user named in the step. |
-| Java | Maven Central | `com.getroamify:roamify-sdk` | On central.sonatype.com, add the namespace `com.getroamify` and verify it with the DNS TXT record it gives you on getroamify.com. Generate a user token and save it as `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD`. Create a GPG key, publish its public key to keyserver.ubuntu.com, and save the armored private key as `MAVEN_GPG_PRIVATE_KEY` and its passphrase as `MAVEN_GPG_PASSPHRASE`. |
+| Java | Maven Central | `com.getroamify:roamify-sdk` | On central.sonatype.com, add the namespace `com.getroamify` and verify it with the DNS TXT record it gives you on getroamify.com. Generate a user token and save it as `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD`. Create a GPG key, publish its public key to keyserver.ubuntu.com, and save the armored private key as `MAVEN_GPG_PRIVATE_KEY` and its passphrase as `MAVEN_GPG_PASSPHRASE`. Until `MAVEN_CENTRAL_USERNAME` exists, the Release workflow skips Java with a warning. |
 | PHP | Packagist | `roamify/sdk` | Packagist needs `composer.json` at a repository root, so the workflow copies `sdks/php` into **RoamifyHQ/roamify-php**. Create that repository (public, empty), make a fine-grained token with Contents read and write on it, and save it as `PHP_SPLIT_TOKEN`. After the first release, submit `https://github.com/RoamifyHQ/roamify-php` on packagist.org; Packagist then picks up later tags by itself. |
-| Dart | pub.dev | `roamify` | pub.dev only takes the first version from a person, so publish 0.1.0 from your own machine: `cd sdks/dart && dart pub publish`. Later versions can be automated from the package's Admin tab on pub.dev. |
+| Dart | pub.dev | `roamify` | pub.dev takes the first version of a package only from a person, so 0.1.0 was published by hand (`dart pub publish` in `sdks/dart`). For later versions, an uploader opens the package's Admin tab on pub.dev, enables automated publishing from GitHub Actions with repository `RoamifyHQ/roamify-sdks` and tag pattern `sdks/dart/v{{version}}`, allows `workflow_dispatch` events, and requires the environment `release`. No token is stored. |
 
-The Go module proxy caches every version for good, and npm, PyPI, RubyGems,
-NuGet and Maven Central do not let a version be uploaded twice. Check the
-version before you run a release.
+How Dart is published: pub.dev accepts a publish from GitHub Actions only from a run whose ref is a
+tag matching the tag pattern. So the Release workflow pushes `sdks/dart/v<version>`, starts
+`.github/workflows/release-dart.yml` on that tag, and waits for its result.
+
+The Go module proxy caches every version for good, and npm, PyPI, RubyGems, NuGet, Maven Central and
+pub.dev do not let a version be uploaded twice. A published version cannot be replaced, only
+followed by a new one.

@@ -46,7 +46,7 @@ class NetHttpTransportTest < Minitest::Test
     head, = @received.pop
     assert_match(%r{\AGET /api/esim/countries\?geography=local HTTP/1.1}, head)
     assert_match(/^Authorization: Bearer local-key\r$/i, head)
-    assert_match(%r{^User-Agent: roamify-ruby/0\.1\.0\r$}i, head)
+    assert_match(%r{^User-Agent: roamify-ruby/#{Regexp.escape(Roamify::VERSION)}\r$}i, head)
     assert_instance_of Roamify::EsimCountriesResponse, result
   end
 

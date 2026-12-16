@@ -1,0 +1,35 @@
+# Publishes the Dart SDK to pub.dev. The Release workflow (release.yml) starts it on the tag
+# sdks/dart/v<version> and waits for it: pub.dev takes a publish from GitHub Actions only from a run
+# whose ref is a tag matching the package's tag pattern. Setup on pub.dev (once): PUBLISHING.md.
+name: Release Dart
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # pub.dev trusted publishing
+    steps:
+      - name: Check the ref
+        run: |
+          case $GITHUB_REF in
+            refs/tags/sdks/dart/v*) ;;
+            *) echo "::error::Run this on a sdks/dart/v* tag (release.yml does)."; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+      # With id-token: write, setup-dart gets a pub.dev token for this run, so no secret is stored.
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+      - name: Publish
+        working-directory: sdks/dart
+        run: |
+          dart pub get
+          dart pub publish --force
