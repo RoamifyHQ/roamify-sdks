@@ -143,9 +143,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git subtree split --prefix sdks/php -b php-split
           remote="https://x-access-token:${PHP_SPLIT_TOKEN}@github.com/RoamifyHQ/roamify-php.git"
-          git push "$remote" php-split:main
+          # actions/checkout adds this repository's token as an extra header,
+          # which GitHub would use instead of PHP_SPLIT_TOKEN. Clear it here.
+          nohdr=(-c "http.https://github.com/.extraheader=")
+          git "${nohdr[@]}" push "$remote" php-split:main
           git tag "v${{ steps.version.outputs.version }}" php-split
-          git push "$remote" "v${{ steps.version.outputs.version }}"
+          git "${nohdr[@]}" push "$remote" "v${{ steps.version.outputs.version }}"
         env:
           PHP_SPLIT_TOKEN: ${{ secrets.PHP_SPLIT_TOKEN }}
 
