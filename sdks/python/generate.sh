@@ -19,6 +19,6 @@ java -jar "$OPENAPI_GENERATOR_JAR" generate \
   -o "$HERE" \
   --ignore-file-override "$HERE/.openapi-generator-ignore" \
   --global-property apiDocs=false,modelDocs=false,apiTests=false,modelTests=false \
-  --additional-properties=packageName=roamify._generated,projectName=roamify,packageVersion=0.1.0,library=urllib3 \
+  --additional-properties=packageName=roamify._generated,projectName=roamify,packageVersion=0.2.0,library=urllib3 \
   > /dev/null
 echo "python: generated $(find "$HERE/roamify/_generated" -name '*.py' | wc -l | tr -d ' ') files in $HERE/roamify/_generated"

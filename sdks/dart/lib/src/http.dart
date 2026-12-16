@@ -8,7 +8,7 @@ import 'package:http/http.dart' as http;
 import 'exception.dart';
 
 /// The SDK version, also sent in the User-Agent.
-const String roamifyVersion = '0.1.0';
+const String roamifyVersion = '0.2.0';
 
 /// The transport shared by every resource: auth, User-Agent, timeouts, errors and opt-in retries.
 ///

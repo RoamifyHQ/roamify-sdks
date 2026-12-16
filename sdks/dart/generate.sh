@@ -24,5 +24,5 @@ java -jar "$OPENAPI_GENERATOR_JAR" generate \
   -o "$HERE" \
   --ignore-file-override "$HERE/.openapi-generator-ignore" \
   --language-specific-primitives=Object \
-  --additional-properties=pubName=roamify,pubVersion=0.1.0,pubLibrary=roamify.api,disallowAdditionalPropertiesIfNotPresent=false
+  --additional-properties=pubName=roamify,pubVersion=0.2.0,pubLibrary=roamify.api,disallowAdditionalPropertiesIfNotPresent=false
 

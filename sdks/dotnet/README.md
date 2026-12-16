@@ -3,14 +3,14 @@
 Client library for the Roamify partner API: eSIM catalog and orders, eSIM profiles and usage, vouchers,
 refunds, travel insurance, exchange rates and affiliate packages.
 
-- NuGet package `Roamify`, version 0.1.0, namespace `Roamify` (models in `Roamify.Model`), targets `net8.0`.
+- NuGet package `Roamify`, version 0.2.0, namespace `Roamify` (models in `Roamify.Model`), targets `net8.0`.
 - Models are generated from [`spec/openapi.json`](../../spec/openapi.json) with openapi-generator 7.17.0
   (`csharp`, library `generichost`, System.Text.Json). The client (`RoamifyClient`) is hand-written.
 
 ## Install
 
 ```bash
-dotnet add package Roamify --version 0.1.0
+dotnet add package Roamify --version 0.2.0
 ```
 
 From source:
@@ -18,7 +18,7 @@ From source:
 ```bash
 cd sdks/dotnet
 dotnet pack src/Roamify/Roamify.csproj -c Release -o ./artifacts
-dotnet add <your project> package Roamify --version 0.1.0 --source ./artifacts
+dotnet add <your project> package Roamify --version 0.2.0 --source ./artifacts
 ```
 
 ## Environments
@@ -42,7 +42,7 @@ using var roamify = new RoamifyClient(new RoamifyOptions
 });
 ```
 
-Every request sends `Authorization: Bearer <apiKey>` and `User-Agent: roamify-dotnet/0.1.0`.
+Every request sends `Authorization: Bearer <apiKey>` and `User-Agent: roamify-dotnet/0.2.0`.
 Create one client and reuse it; it is thread-safe. Disposing it releases the HttpClient it created
 (a handler or HttpClient you pass in is not disposed).
 

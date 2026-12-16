@@ -70,13 +70,13 @@ final class ClientTest extends TestCase
         ]);
         $roamify->balance->get();
         self::assertSame('Bearer test-key', $this->lastRequest()->getHeaderLine('Authorization'));
-        self::assertSame('roamify-php/0.1.0', $this->lastRequest()->getHeaderLine('User-Agent'));
+        self::assertSame('roamify-php/0.2.0', $this->lastRequest()->getHeaderLine('User-Agent'));
 
         // Also on a public endpoint (the API ignores it there).
         $health = $roamify->health->check();
         self::assertSame('/api/health', $this->lastRequest()->getUri()->getPath());
         self::assertSame('Bearer test-key', $this->lastRequest()->getHeaderLine('Authorization'));
-        self::assertSame('roamify-php/0.1.0', $this->lastRequest()->getHeaderLine('User-Agent'));
+        self::assertSame('roamify-php/0.2.0', $this->lastRequest()->getHeaderLine('User-Agent'));
         self::assertSame('2026', $health->getData()->format('Y'));
     }
 

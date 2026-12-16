@@ -17,4 +17,4 @@ java -jar "$OPENAPI_GENERATOR_JAR" generate \
   --library native \
   -o "$OUT" \
   --global-property apiTests=false,modelTests=false,apiDocs=false,modelDocs=false \
-  --additional-properties=groupId=com.getroamify,artifactId=roamify-sdk,artifactVersion=0.1.0,invokerPackage=com.getroamify.sdk.client,apiPackage=com.getroamify.sdk.api,modelPackage=com.getroamify.sdk.model,dateLibrary=java8,openApiNullable=false,hideGenerationTimestamp=true,disallowAdditionalPropertiesIfNotPresent=false,useJakartaEe=false,annotationLibrary=none,supportUrlQuery=false,sourceFolder=src/main/java
+  --additional-properties=groupId=com.getroamify,artifactId=roamify-sdk,artifactVersion=0.2.0,invokerPackage=com.getroamify.sdk.client,apiPackage=com.getroamify.sdk.api,modelPackage=com.getroamify.sdk.model,dateLibrary=java8,openApiNullable=false,hideGenerationTimestamp=true,disallowAdditionalPropertiesIfNotPresent=false,useJakartaEe=false,annotationLibrary=none,supportUrlQuery=false,sourceFolder=src/main/java

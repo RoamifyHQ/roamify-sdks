@@ -177,7 +177,7 @@ func TestAuthAndUserAgentOnEveryRequestIncludingPublicOnes(t *testing.T) {
 			t.Errorf("%s User-Agent %q", r.URL.Path, got)
 		}
 	}
-	if Version != "0.1.0" {
+	if Version != "0.2.0" {
 		t.Errorf("Version %s", Version)
 	}
 }

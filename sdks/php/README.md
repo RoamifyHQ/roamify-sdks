@@ -38,7 +38,7 @@ $roamify = new Roamify([
 ```
 
 The key is the Access Token from the Roamify Partner Portal (API Keys). Every request sends
-`Authorization: Bearer <key>` and `User-Agent: roamify-php/0.1.0`.
+`Authorization: Bearer <key>` and `User-Agent: roamify-php/0.2.0`.
 
 ## Quick start
 

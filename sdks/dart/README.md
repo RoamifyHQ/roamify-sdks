@@ -3,7 +3,7 @@
 Client library for the Roamify partner API: eSIM catalog and orders, eSIM profiles and usage, vouchers,
 refunds, travel insurance, exchange rates and affiliate packages.
 
-- pub package `roamify`, version 0.1.0, Dart 3. Runs on the Dart VM and Flutter (Android, iOS, desktop);
+- pub package `roamify`, version 0.2.0, Dart 3. Runs on the Dart VM and Flutter (Android, iOS, desktop);
   not on the web yet, because the generated models import `dart:io`.
 - Depends on `package:http` (transport), `package:crypto` (webhooks), and `collection`, `intl` and `meta`
   (used by the generated models).
@@ -20,7 +20,7 @@ Or in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  roamify: ^0.1.0
+  roamify: ^0.2.0
 ```
 
 ## Environments
@@ -44,7 +44,7 @@ final roamify = Roamify(
 );
 ```
 
-Every request sends `Authorization: Bearer <apiKey>` and `User-Agent: roamify-dart/0.1.0`.
+Every request sends `Authorization: Bearer <apiKey>` and `User-Agent: roamify-dart/0.2.0`.
 Reuse one client, and call `close()` when done (a `httpClient` you pass in is left open).
 
 ## Quick start

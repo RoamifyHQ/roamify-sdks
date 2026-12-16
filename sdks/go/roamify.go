@@ -14,7 +14,7 @@ import (
 )
 
 // Version is the version of this SDK. It is sent in the User-Agent header as roamify-go/<Version>.
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 // Environment is a Roamify environment: Production (the default) or Development.
 // An access token works only in the environment that issued it.

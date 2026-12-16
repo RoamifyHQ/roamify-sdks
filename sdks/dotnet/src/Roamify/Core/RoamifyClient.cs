@@ -17,7 +17,7 @@ namespace Roamify
     public sealed class RoamifyClient : IDisposable
     {
         /// <summary>The SDK version, also sent in the User-Agent.</summary>
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
 
         /// <summary>The environment variable read when <see cref="RoamifyOptions.ApiKey"/> is not set.</summary>
         public const string ApiKeyEnvironmentVariable = "ROAMIFY_API_KEY";

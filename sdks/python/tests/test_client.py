@@ -60,7 +60,7 @@ def test_sends_bearer_auth_and_user_agent():
     make_client(http).balance.get()
     assert http.calls[0].headers["authorization"] == "Bearer test_key"
     assert http.calls[0].headers["user-agent"] == f"roamify-python/{__version__}"
-    assert __version__ == "0.1.0"
+    assert __version__ == "0.2.0"
 
 
 def test_sends_bearer_auth_on_public_endpoints():
@@ -71,7 +71,7 @@ def test_sends_bearer_auth_on_public_endpoints():
     c.insurance.list_countries()
     for call in http.calls:
         assert call.headers["authorization"] == "Bearer test_key"
-        assert call.headers["user-agent"] == "roamify-python/0.1.0"
+        assert call.headers["user-agent"] == "roamify-python/0.2.0"
 
 
 def test_sends_dict_body_as_given():

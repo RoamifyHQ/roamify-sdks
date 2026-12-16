@@ -10,7 +10,7 @@ exchange rates and affiliate packages.
 ## Install
 
 ```sh
-go get github.com/RoamifyHQ/roamify-sdks/sdks/go@v0.1.0
+go get github.com/RoamifyHQ/roamify-sdks/sdks/go@v0.2.0
 ```
 
 ```go
@@ -40,7 +40,7 @@ client, err := roamify.New("your-access-token",
 
 `New("")` reads the token from the `ROAMIFY_API_KEY` environment variable and fails with a clear error when it is
 not set. The token is the Access Token (called API Key) from the Roamify Partner Portal; every request sends it as
-`Authorization: Bearer <token>` and identifies itself as `User-Agent: roamify-go/0.1.0`.
+`Authorization: Bearer <token>` and identifies itself as `User-Agent: roamify-go/0.2.0`.
 
 ## Quick start
 

@@ -75,7 +75,7 @@ void main() {
     await t.roamify.health.check();
     for (final request in t.server.requests) {
       expect(request.headers['Authorization'], 'Bearer $testKey');
-      expect(request.headers['User-Agent'], 'roamify-dart/0.1.0');
+      expect(request.headers['User-Agent'], 'roamify-dart/0.2.0');
       expect(request.headers['Accept'], 'application/json');
     }
   });

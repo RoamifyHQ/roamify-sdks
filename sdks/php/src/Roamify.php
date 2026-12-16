@@ -15,7 +15,7 @@ namespace Roamify;
  */
 final class Roamify
 {
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.2.0';
     public const USER_AGENT = 'roamify-php/' . self::VERSION;
     public const PRODUCTION_URL = 'https://api.getroamify.com';
     public const DEVELOPMENT_URL = 'https://api-dev.getroamify.com';

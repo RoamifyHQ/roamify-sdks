@@ -25,4 +25,4 @@ java -jar "$OPENAPI_GENERATOR_JAR" generate \
   -o "$HERE" \
   --ignore-file-override "$HERE/.openapi-generator-ignore" \
   --type-mappings=AnyType=JsonElement \
-  --additional-properties=packageName=Roamify,packageVersion=0.1.0,targetFramework=net8.0,sourceFolder=src,nullableReferenceTypes=true,useDateTimeOffset=true,validatable=false,equatable=false,disallowAdditionalPropertiesIfNotPresent=false,optionalAssemblyInfo=false,hideGenerationTimestamp=true,apiName=RoamifyApi
+  --additional-properties=packageName=Roamify,packageVersion=0.2.0,targetFramework=net8.0,sourceFolder=src,nullableReferenceTypes=true,useDateTimeOffset=true,validatable=false,equatable=false,disallowAdditionalPropertiesIfNotPresent=false,optionalAssemblyInfo=false,hideGenerationTimestamp=true,apiName=RoamifyApi

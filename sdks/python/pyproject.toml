@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "roamify"
-version = "0.1.0"
+version = "0.2.0"
 license = { text = "MIT" }
 description = "Official Python client for the Roamify partner API: eSIMs, orders, vouchers, refunds, insurance, exchange rates."
 readme = "README.md"

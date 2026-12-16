@@ -19,7 +19,7 @@ java -jar "$OPENAPI_GENERATOR_JAR" generate \
   -g go \
   -o "$HERE" \
   --package-name roamify \
-  --additional-properties=packageVersion=0.1.0,enumClassPrefix=true,isGoSubmodule=true,withGoMod=false,generateInterfaces=false,disallowAdditionalPropertiesIfNotPresent=false \
+  --additional-properties=packageVersion=0.2.0,enumClassPrefix=true,isGoSubmodule=true,withGoMod=false,generateInterfaces=false,disallowAdditionalPropertiesIfNotPresent=false \
   --type-mappings=number=float64 \
   --global-property apiTests=false,modelTests=false,apiDocs=false,modelDocs=false
 

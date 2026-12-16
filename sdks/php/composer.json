@@ -5,7 +5,7 @@
     "keywords": ["roamify", "esim", "travel", "api", "sdk"],
     "homepage": "https://github.com/RoamifyHQ/roamify-sdks/tree/main/sdks/php",
     "license": "MIT",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "authors": [
         {
             "name": "Roamify",

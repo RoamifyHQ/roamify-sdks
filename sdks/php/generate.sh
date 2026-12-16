@@ -16,4 +16,4 @@ java -jar "$OPENAPI_GENERATOR_JAR" generate \
   -g php \
   -o "$OUT" \
   --global-property apiTests=false,modelTests=false,apiDocs=false,modelDocs=false \
-  --additional-properties=invokerPackage=Roamify,composerPackageName=roamify/sdk,artifactVersion=0.1.0,srcBasePath=src,variableNamingConvention=camelCase,hideGenerationTimestamp=true
+  --additional-properties=invokerPackage=Roamify,composerPackageName=roamify/sdk,artifactVersion=0.2.0,srcBasePath=src,variableNamingConvention=camelCase,hideGenerationTimestamp=true

@@ -19,5 +19,5 @@ java -jar "$OPENAPI_GENERATOR_JAR" generate \
   -i "$ROOT/spec/openapi.json" \
   -g ruby \
   -o "$HERE" \
-  --additional-properties=gemName=roamify,moduleName=Roamify,gemVersion=0.1.0,library=faraday,gemRequiredRubyVersion='>= 3.0',gemLicense=MIT \
+  --additional-properties=gemName=roamify,moduleName=Roamify,gemVersion=0.2.0,library=faraday,gemRequiredRubyVersion='>= 3.0',gemLicense=MIT \
   --global-property apiTests=false,modelTests=false,apiDocs=false,modelDocs=false

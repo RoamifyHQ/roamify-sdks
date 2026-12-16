@@ -50,7 +50,7 @@ class EnvironmentTest < Minitest::Test
     client = Roamify::Client.new(api_key: "k")
     assert_equal 0, client.max_retries
     assert_equal 60, client.timeout
-    assert_equal "0.1.0", Roamify::VERSION
+    assert_equal "0.2.0", Roamify::VERSION
     refute_includes client.inspect, "k\""
   end
 
@@ -76,7 +76,7 @@ class HeadersTest < Minitest::Test
     client.balance.get
     transport.requests.each do |request|
       assert_equal "Bearer test-key", request.headers["Authorization"]
-      assert_equal "roamify-ruby/0.1.0", request.headers["User-Agent"]
+      assert_equal "roamify-ruby/0.2.0", request.headers["User-Agent"]
       assert_equal 60, request.timeout
     end
   end

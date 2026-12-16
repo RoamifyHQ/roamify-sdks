@@ -56,7 +56,7 @@ def test_headers_and_decoding(base_url):
     req = SEEN[-1]
     assert (req["method"], req["path"]) == ("GET", "/api/balance")
     assert req["headers"]["Authorization"] == "Bearer test_key"
-    assert req["headers"]["User-Agent"] == "roamify-python/0.1.0"
+    assert req["headers"]["User-Agent"] == "roamify-python/0.2.0"
 
 
 def test_404_raises_roamify_error(base_url):

@@ -17,7 +17,7 @@ cd sdks/java && mvn -q install -DskipTests
 <dependency>
   <groupId>com.getroamify</groupId>
   <artifactId>roamify-sdk</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
 </dependency>
 ```
 
@@ -45,7 +45,7 @@ Roamify roamify = Roamify.builder()
 ```
 
 The key is the Access Token from the Roamify Partner Portal (API Keys). Every request sends
-`Authorization: Bearer <key>` and `User-Agent: roamify-java/0.1.0`. The client is thread-safe; share one instance.
+`Authorization: Bearer <key>` and `User-Agent: roamify-java/0.2.0`. The client is thread-safe; share one instance.
 
 ## Quick start
 

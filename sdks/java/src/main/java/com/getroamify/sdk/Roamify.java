@@ -28,7 +28,7 @@ import java.util.Locale;
  * <p>Thread-safe: one client can serve the whole application.
  */
 public final class Roamify {
-  public static final String VERSION = "0.1.0";
+  public static final String VERSION = "0.2.0";
   public static final String USER_AGENT = "roamify-java/" + VERSION;
   public static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(60);
 

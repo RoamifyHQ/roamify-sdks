@@ -38,7 +38,7 @@ describe('local HTTP server', () => {
     expect(req.method).toBe('GET');
     expect(req.url).toBe('/api/balance');
     expect(req.headers.authorization).toBe('Bearer test_key');
-    expect(req.headers['user-agent']).toBe('roamify-typescript/0.1.0');
+    expect(req.headers['user-agent']).toBe('roamify-typescript/0.2.0');
   });
 
   it('raises RoamifyError for a 404', async () => {

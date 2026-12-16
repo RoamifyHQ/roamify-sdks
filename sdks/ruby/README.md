@@ -41,7 +41,7 @@ client = Roamify::Client.new(
 
 Without `api_key:` the client reads `ROAMIFY_API_KEY` and raises `ArgumentError` with a clear message when it is not
 set. The token is the Access Token (called API Key) from the Roamify Partner Portal; every request sends it as
-`Authorization: Bearer <token>` and identifies itself as `User-Agent: roamify-ruby/0.1.0`.
+`Authorization: Bearer <token>` and identifies itself as `User-Agent: roamify-ruby/0.2.0`.
 
 ## Quick start
 

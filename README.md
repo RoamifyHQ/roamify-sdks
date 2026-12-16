@@ -16,7 +16,7 @@ Development and Production environments with one setting.
 | Dart | `roamify` | [sdks/dart](sdks/dart) |
 | Ruby | `roamify` | [sdks/ruby](sdks/ruby) |
 
-Version `0.1.0`. Until a package is on its registry, each SDK's README shows how to install it from
+Version `0.2.0`. Until a package is on its registry, each SDK's README shows how to install it from
 this repository. [PUBLISHING.md](PUBLISHING.md) covers releases.
 
 ## Environments

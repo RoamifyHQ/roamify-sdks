@@ -70,14 +70,14 @@ class ClientTest {
       Roamify roamify = server.client().build();
       roamify.balance().get();
       assertEquals("Bearer test-key", server.last().header("Authorization"));
-      assertEquals("roamify-java/0.1.0", server.last().header("User-Agent"));
+      assertEquals("roamify-java/0.2.0", server.last().header("User-Agent"));
 
       // Also on a public endpoint (the API ignores it there).
       server.answer(200, "{\"status\":\"success\",\"data\":\"2026-12-15T09:30:00.000Z\"}");
       HealthResponse health = roamify.health().check();
       assertEquals("/api/health", server.last().rawPath);
       assertEquals("Bearer test-key", server.last().header("Authorization"));
-      assertEquals("roamify-java/0.1.0", server.last().header("User-Agent"));
+      assertEquals("roamify-java/0.2.0", server.last().header("User-Agent"));
       assertEquals(2026, health.getData().getYear());
     }
   }

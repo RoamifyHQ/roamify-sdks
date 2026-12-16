@@ -11,7 +11,7 @@
     <NoWarn>$(NoWarn);CS1591;CS1573;CS0618;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625</NoWarn>
 
     <PackageId>Roamify</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Roamify</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Company>Roamify</Company>

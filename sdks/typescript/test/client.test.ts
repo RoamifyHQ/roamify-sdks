@@ -63,7 +63,7 @@ describe('headers', () => {
     await client(f.fetch).balance.get();
     expect(f.calls[0].headers.authorization).toBe('Bearer test_key');
     expect(f.calls[0].headers['user-agent']).toBe(`roamify-typescript/${VERSION}`);
-    expect(VERSION).toBe('0.1.0');
+    expect(VERSION).toBe('0.2.0');
   });
 
   it('sends bearer auth on the public endpoints too', async () => {
@@ -74,7 +74,7 @@ describe('headers', () => {
     await c.insurance.listCountries();
     for (const call of f.calls) {
       expect(call.headers.authorization).toBe('Bearer test_key');
-      expect(call.headers['user-agent']).toBe('roamify-typescript/0.1.0');
+      expect(call.headers['user-agent']).toBe('roamify-typescript/0.2.0');
     }
   });
 

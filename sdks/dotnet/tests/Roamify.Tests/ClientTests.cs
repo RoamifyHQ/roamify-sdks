@@ -110,7 +110,7 @@ public class ClientTests
         foreach (var request in handler.Requests)
         {
             Assert.Equal("Bearer " + TestClient.Key, request.Header("Authorization"));
-            Assert.Equal("roamify-dotnet/0.1.0", request.Header("User-Agent"));
+            Assert.Equal("roamify-dotnet/0.2.0", request.Header("User-Agent"));
             Assert.Equal("application/json", request.Header("Accept"));
         }
     }
