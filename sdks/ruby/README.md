@@ -3,9 +3,6 @@
 Ruby client for the Roamify partner API: eSIM catalog, orders, eSIMs, balance, vouchers, refunds, insurance,
 exchange rates and affiliate packages.
 
-> **Not yet published.** The `roamify` gem is not on RubyGems yet. Until it is, build it from this folder
-> (`gem build roamify.gemspec`) or point Bundler at the repository.
-
 - Ruby 3.0 or later, **no runtime dependencies**: requests go through `Net::HTTP` from the standard library.
 - Answers are the generated models (`lib/roamify/models`), the whole `{status, data, ...}` envelope.
 
@@ -14,9 +11,9 @@ exchange rates and affiliate packages.
 ```ruby
 # Gemfile
 gem "roamify", "~> 0.1"
-# until it is published:
-gem "roamify", git: "https://github.com/RoamifyHQ/roamify-sdks", glob: "sdks/ruby/*.gemspec"
 ```
+
+Or `gem install roamify`.
 
 ```ruby
 require "roamify"
