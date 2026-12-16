@@ -7,8 +7,6 @@ refunds, travel insurance, exchange rates and affiliate packages.
 - Models are generated from [`spec/openapi.json`](../../spec/openapi.json) with openapi-generator 7.17.0
   (`csharp`, library `generichost`, System.Text.Json). The client (`RoamifyClient`) is hand-written.
 
-> The package is not published to NuGet yet. Until it is, build it from this folder (`dotnet pack`) or reference the project.
-
 ## Install
 
 ```bash
