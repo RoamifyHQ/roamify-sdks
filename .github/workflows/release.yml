@@ -52,9 +52,10 @@ jobs:
             exit 1
           fi
           # When some SDKs are tagged already, this run finishes that release, on the commit the tags
-          # point at, so that every SDK of one version is built from the same code.
+          # point at, so that every SDK of one version is built from the same code. Only the tags of
+          # the SDKs in the publish matrix count.
           sha=$GITHUB_SHA
-          tags=$(git tag --list "sdks/*/v$VERSION")
+          tags=$(for sdk in typescript python go php java dotnet dart ruby; do git tag --list "sdks/$sdk/v$VERSION"; done)
           if [ -n "$tags" ]; then
             commits=$(for tag in $tags; do git rev-list -n 1 "$tag"; done | sort -u)
             if [ "$(wc -l <<< "$commits")" -ne 1 ]; then
@@ -63,6 +64,11 @@ jobs:
             fi
             sha=$commits
             echo "Finishing $VERSION on $sha, where these tags are already: $(xargs <<< "$tags")"
+          fi
+          # Only reviewed code is released: a tag pushed onto a commit off main must not choose it.
+          if ! git merge-base --is-ancestor "$sha" "$GITHUB_SHA"; then
+            echo "::error::The tags of $VERSION point at $sha, which is not on main. Only commits on main are released."
+            exit 1
           fi
           git checkout --quiet "$sha"
           if ! python3 scripts/version.py check "$VERSION"; then

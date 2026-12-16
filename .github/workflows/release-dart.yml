@@ -24,6 +24,21 @@ jobs:
             *) echo "::error::Run this on a sdks/dart/v* tag (release.yml does)."; exit 1 ;;
           esac
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the next step needs main's history
+      # Publish only reviewed code, at its own version: the tagged commit must be on main and carry
+      # the tag's version. Otherwise anyone who may push a tag could publish any commit.
+      - name: Check the commit
+        run: |
+          version=${GITHUB_REF#refs/tags/sdks/dart/v}
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main, so it is not published."
+            exit 1
+          fi
+          if ! python3 scripts/version.py check "$version"; then
+            echo "::error::$GITHUB_REF_NAME does not carry version $version."
+            exit 1
+          fi
       # With id-token: write, setup-dart gets a pub.dev token for this run, so no secret is stored.
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
