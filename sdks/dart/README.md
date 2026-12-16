@@ -10,19 +10,18 @@ refunds, travel insurance, exchange rates and affiliate packages.
 - Models are generated from [`spec/openapi.json`](../../spec/openapi.json) with openapi-generator 7.17.0
   (`dart`, native serialization). The client (`Roamify`) is hand-written.
 
-> The package is not published to pub.dev yet. Until it is, depend on it from Git or a path.
-
 ## Install
+
+```bash
+dart pub add roamify
+```
+
+Or in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  roamify:
-    git:
-      url: https://github.com/RoamifyHQ/roamify-sdks
-      path: sdks/dart
+  roamify: ^0.1.0
 ```
-
-Once published: `dart pub add roamify:0.1.0`.
 
 ## Environments
 
