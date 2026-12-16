@@ -60,15 +60,17 @@ jobs:
         with:
           node-version: "22"
           registry-url: https://registry.npmjs.org
+      # Trusted publishing: npm trusts this workflow (set on the package's
+      # settings page), so no token is stored. It needs npm 11.5.1 or later.
+      # The first version, 0.1.0, was published by hand.
       - if: inputs.sdk == 'typescript'
         run: |
+          npm install -g npm@11
           npm ci
           npm run typecheck
           npm run build
           npm test
           npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       # ---- Python: PyPI (trusted publishing, no token) ---------------------
       - if: inputs.sdk == 'python'

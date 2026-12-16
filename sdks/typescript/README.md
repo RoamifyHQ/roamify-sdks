@@ -4,9 +4,6 @@ Official client for the Roamify partner API: eSIMs, orders, vouchers, refunds, t
 and affiliate packages. Node.js 18+, no runtime dependencies (it uses the global `fetch`), ESM and CommonJS,
 full type declarations.
 
-> **Not yet published.** `@roamify/sdk` 0.1.0 is not on npm yet. Until it is, build it from this repository
-> (`npm install && npm run build` in `sdks/typescript`) and install the folder or a `npm pack` tarball.
-
 ## Install
 
 ```bash
