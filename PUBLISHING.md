@@ -44,7 +44,7 @@ passing hiccup, "Re-run failed jobs" on the run works too.
 
 npm shows a staged version only after its approval, so the workflow takes the tag
 `sdks/typescript/v0.2.0` without the version on npm to mean "staged, waiting for approval" and does
-not stage it again. If that staged version is gone without being approved, delete the tag and run the
+not stage it again. If that staged version is gone without being approved, delete the tag (an admin can) and run the
 command again to stage it anew. The workflow cannot ask npm what is staged (the short-lived token of
 trusted publishing may not list it). So if a run staged the version but stopped before it pushed the
 tag, the next run fails at npm, which refuses a version that is staged already: approve the staged
@@ -77,8 +77,19 @@ How Dart is published: pub.dev accepts a publish from GitHub Actions only from a
 tag matching the tag pattern. So the Release workflow pushes `sdks/dart/v<version>`, starts
 `.github/workflows/release-dart.yml` on that tag, and waits for its result. That workflow publishes
 only the commit that the Release workflow tagged `release/v<version>`, and only when it is on `main`
-and carries the version. If the `release` environment gets
-deployment rules, allow the branch `main` and the tags `sdks/dart/v*`.
+and carries the version.
+
+Two repository settings guard the release:
+
+- The `release` environment (Settings > Environments) allows only the branch `main` and the tags
+  `sdks/dart/v*`. The trusted publishers check the workflow file and the environment, not the
+  branch, so without this rule a changed `release.yml` on any branch could publish.
+- The ruleset "Release tags" (Settings > Rules) lets only admins move or delete the tags
+  `sdks/*/v*` and `release/v*`. Anyone with write access can still create one, because the workflow
+  creates them with its own token, and GitHub cannot exempt that token from a ruleset. The checks in
+  the workflows cover a tag made by hand: both release only a commit on `main` that carries the
+  version, and Dart only the commit tagged `release/v<version>`. Go is the exception: its tag is
+  the release, so a `sdks/go/v*` tag made by hand is a Go version at once.
 
 The Go module proxy caches every version for good, and npm, PyPI, RubyGems, NuGet, Maven Central and
 pub.dev do not let a version be uploaded twice. A published version cannot be replaced, only
