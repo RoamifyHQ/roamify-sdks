@@ -26,11 +26,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # the next step needs main's history
-      # Publish only reviewed code, at its own version: the tagged commit must be on main and carry
-      # the tag's version. Otherwise anyone who may push a tag could publish any commit.
+      # Publish only the commit that release.yml tested and releases as this version: the one it
+      # tagged release/v<version>, which must be on main and carry the version. Otherwise anyone
+      # who may push a tag could publish any commit.
       - name: Check the commit
         run: |
           version=${GITHUB_REF#refs/tags/sdks/dart/v}
+          if [ "$(git rev-parse -q --verify "refs/tags/release/v$version^{commit}")" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::$GITHUB_REF_NAME is not the commit tagged release/v$version, so it is not published. release.yml sets both tags."
+            exit 1
+          fi
           if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
             echo "::error::$GITHUB_REF_NAME is not on main, so it is not published."
             exit 1

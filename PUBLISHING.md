@@ -76,7 +76,8 @@ environment). The trusted publishers below name the workflow file `release.yml` 
 How Dart is published: pub.dev accepts a publish from GitHub Actions only from a run whose ref is a
 tag matching the tag pattern. So the Release workflow pushes `sdks/dart/v<version>`, starts
 `.github/workflows/release-dart.yml` on that tag, and waits for its result. That workflow publishes
-only a commit that is on `main` and carries the tag's version. If the `release` environment gets
+only the commit that the Release workflow tagged `release/v<version>`, and only when it is on `main`
+and carries the version. If the `release` environment gets
 deployment rules, allow the branch `main` and the tags `sdks/dart/v*`.
 
 The Go module proxy caches every version for good, and npm, PyPI, RubyGems, NuGet, Maven Central and
