@@ -109,13 +109,20 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+      # Trusted publishing: nuget.org trusts this workflow (policy owned by the
+      # Roamify organization) and hands out a short-lived key, so none is stored.
+      - if: inputs.sdk == 'dotnet'
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: openroam
       - if: inputs.sdk == 'dotnet'
         run: |
           dotnet test Roamify.sln -c Release
           dotnet pack src/Roamify/Roamify.csproj -c Release -o artifacts
           dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
 
       # ---- Java: Maven Central ---------------------------------------------
       - if: inputs.sdk == 'java'
