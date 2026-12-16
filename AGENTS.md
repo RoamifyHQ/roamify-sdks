@@ -12,15 +12,20 @@ spec/CHANGES.md            every difference between the two (checked against the
 spec/names.json            resource and method name for every operationId
 scripts/build_spec.py      openapi.source.json -> openapi.json
 scripts/generate.sh        regenerates every SDK (runs sdks/<lang>/generate.sh)
+scripts/version.py         shows, checks or sets the one version of every SDK, wherever it appears
+scripts/release.sh         releases every SDK at one version (PUBLISHING.md)
 sdks/<lang>/               one SDK per language: generated code + hand-written client
 sdks/<lang>/generate.sh    the exact openapi-generator command for that language
-.github/workflows/         one CI workflow per language (build, lint where cheap, unit tests)
+.github/workflows/         one CI workflow per language (build, lint where cheap, unit tests);
+                           release.yml publishes every SDK, release-dart.yml the Dart one
 ```
 
 Generator: openapi-generator-cli 7.17.0 (`OPENAPI_GENERATOR_JAR` points at the jar; `scripts/generate.sh`
 downloads it to `.cache/` when unset). Hand-written files are listed in each SDK's
 `.openapi-generator-ignore`, so regenerating never overwrites them. Generated files keep the generator's
 "do not edit" header. Never edit a generated file by hand: change the spec or the generator options.
+The one exception is the version: `scripts/version.py set` changes it in the generator options and in
+the few generated lines that carry it, exactly as a regeneration would.
 
 ## The client contract (every language)
 
@@ -95,7 +100,12 @@ downloads it to `.cache/` when unset). Hand-written files are listed in each SDK
    Shared test vector (every SDK checks it): secret `whsec_test`, raw body
    `{"event":"esim.status","iccid":"8988000000000000001"}`, signature
    `5fa1004138cd4f79a259cf7749eb89d4d61c923acf1de87133e21bbd4c209973`. Also check a mismatch, an uppercase-hex match, and a one-byte body change.
-9. **Version.** `0.1.0` everywhere for the first release.
+9. **Version.** One version for every SDK, released together with `scripts/release.sh X.Y.Z`
+   (PUBLISHING.md). Don't change it by hand: `scripts/version.py set` writes it everywhere its `PLACES`
+   table lists (package files, version constants, generator options, the generated lines that carry
+   it, tests, READMEs). Anything new that spells out the version goes into `PLACES`, or the next
+   release leaves it behind; in a test, prefer building the expected value from the version constant.
+   Release notes go under `## Unreleased` at the top of each SDK's `CHANGELOG.md`.
 
 ## Tests (every language, no network)
 

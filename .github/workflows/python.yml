@@ -12,6 +12,11 @@ on:
       - "sdks/python/**"
       - "spec/**"
       - ".github/workflows/python.yml"
+  workflow_call: # release.yml tests the commit it is about to publish
+    inputs:
+      ref:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -30,6 +35,8 @@ jobs:
         working-directory: sdks/python
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }} # empty (the default) on push and pull_request
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}

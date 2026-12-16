@@ -6,6 +6,11 @@ on:
     paths: ["sdks/ruby/**", "spec/**", ".github/workflows/ruby.yml"]
   pull_request:
     paths: ["sdks/ruby/**", "spec/**", ".github/workflows/ruby.yml"]
+  workflow_call: # release.yml tests the commit it is about to publish
+    inputs:
+      ref:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -22,6 +27,8 @@ jobs:
         working-directory: sdks/ruby
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }} # empty (the default) on push and pull_request
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}

@@ -1,0 +1,55 @@
+# Publishes the Dart SDK to pub.dev. The Release workflow (release.yml) starts it on the tag
+# sdks/dart/v<version> and waits for it: pub.dev takes a publish from GitHub Actions only from a run
+# whose ref is a tag matching the package's tag pattern. Setup on pub.dev (once): PUBLISHING.md.
+name: Release Dart
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # pub.dev trusted publishing
+    steps:
+      - name: Check the ref
+        run: |
+          case $GITHUB_REF in
+            refs/tags/sdks/dart/v*) ;;
+            *) echo "::error::Run this on a sdks/dart/v* tag (release.yml does)."; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the next step needs main's history
+      # Publish only the commit that release.yml tested and releases as this version: the one it
+      # tagged release/v<version>, which must be on main and carry the version. Otherwise anyone
+      # who may push a tag could publish any commit.
+      - name: Check the commit
+        run: |
+          version=${GITHUB_REF#refs/tags/sdks/dart/v}
+          if [ "$(git rev-parse -q --verify "refs/tags/release/v$version^{commit}")" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::$GITHUB_REF_NAME is not the commit tagged release/v$version, so it is not published. release.yml sets both tags."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main, so it is not published."
+            exit 1
+          fi
+          if ! python3 scripts/version.py check "$version"; then
+            echo "::error::$GITHUB_REF_NAME does not carry version $version."
+            exit 1
+          fi
+      # With id-token: write, setup-dart gets a pub.dev token for this run, so no secret is stored.
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+      - name: Publish
+        working-directory: sdks/dart
+        run: |
+          dart pub get
+          dart pub publish --force

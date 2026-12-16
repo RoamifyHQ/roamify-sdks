@@ -12,6 +12,11 @@ on:
       - "sdks/dotnet/**"
       - "spec/**"
       - ".github/workflows/dotnet.yml"
+  workflow_call: # release.yml tests the commit it is about to publish
+    inputs:
+      ref:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -24,6 +29,8 @@ jobs:
         working-directory: sdks/dotnet
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }} # empty (the default) on push and pull_request
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"

@@ -2,7 +2,7 @@
 
 All notable changes to the Roamify Go SDK. Releases are tagged `sdks/go/vX.Y.Z`.
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
 First release.
 
