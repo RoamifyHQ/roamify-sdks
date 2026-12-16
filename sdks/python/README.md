@@ -3,9 +3,6 @@
 Official client for the Roamify partner API: eSIMs, orders, vouchers, refunds, travel insurance, exchange rates
 and affiliate packages. Python 3.9+, typed (pydantic v2 models), built on urllib3.
 
-> **Not yet published.** `roamify` 0.1.0 is not on PyPI yet. Until it is, install it from this repository:
-> `pip install ./sdks/python`.
-
 ## Install
 
 ```bash

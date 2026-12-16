@@ -3,9 +3,6 @@
 Go client for the Roamify partner API: eSIM catalog, orders, eSIMs, balance, vouchers, refunds, insurance,
 exchange rates and affiliate packages.
 
-> **Not yet published.** No release has been tagged yet; the first will be `sdks/go/v0.1.0`. Until then, use the
-> repository directly (for example with a `replace` directive pointing at a checkout).
-
 - Go 1.21 or later, no dependencies outside the standard library.
 - Answers are the generated models (`model_*.go`), the whole `{status, data, ...}` envelope.
 - Safe for concurrent use: make one client and share it.

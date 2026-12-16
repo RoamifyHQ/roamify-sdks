@@ -3,23 +3,15 @@
 Official PHP client for the Roamify partner API: eSIMs, orders, vouchers, refunds, insurance, exchange rates and
 affiliate packages. Composer package `roamify/sdk`, namespace `Roamify`, PHP 8.1+, Guzzle 7.
 
-> **Not yet published.** The package is not on Packagist yet. Packagist needs `composer.json` at the root of a
-> repository, and this SDK lives in `sdks/php/` of the
-> [roamify-sdks](https://github.com/RoamifyHQ/roamify-sdks) monorepo, so publishing needs a split repository (for
-> example `RoamifyHQ/roamify-php`). Until then, install it from a path or VCS repository (below).
-
 ## Install
 
-From a checkout of this repository (path repository):
-
-```json
-{
-    "repositories": [{ "type": "path", "url": "../roamify-sdks/sdks/php" }],
-    "require": { "roamify/sdk": "^0.1" }
-}
+```sh
+composer require roamify/sdk
 ```
 
-Once published: `composer require roamify/sdk`.
+The package is published from the split repository
+[RoamifyHQ/roamify-php](https://github.com/RoamifyHQ/roamify-php); open issues and pull requests in
+[roamify-sdks](https://github.com/RoamifyHQ/roamify-sdks).
 
 ## Environments
 
