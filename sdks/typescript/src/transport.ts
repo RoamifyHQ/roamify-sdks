@@ -38,7 +38,8 @@ function shouldRetryStatus(method: string, status: number): boolean {
   return method === 'GET' && RETRY_GET_STATUSES.has(status);
 }
 
-class TimeoutError extends Error {
+/** @internal The attempt ran out of time; the client turns it into an `APITimeoutError`. */
+export class TimeoutError extends Error {
   override readonly name = 'TimeoutError';
 }
 

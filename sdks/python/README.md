@@ -142,8 +142,37 @@ except RoamifyError as error:
         raise
 ```
 
-An unknown access token answers `404` (`API key not found`). The instant order's `400` carries a `recovery`
-object in `error.body` when the order was created but the eSIM needs a `startDate`: finish it with
+The error raised is a named subclass of `RoamifyError` when one fits, so one case can be caught without reading
+`status`. Each is still a `RoamifyError` with the attributes above:
+
+| Class | When |
+|---|---|
+| `BadRequestError` | `400` |
+| `AuthenticationError` | `401`, and the `404` of an unknown access token (`API key not found`) |
+| `PermissionDeniedError` | `403` |
+| `NotFoundError` | any other `404` |
+| `ConflictError` | `409` |
+| `UnprocessableEntityError` | `422` |
+| `RateLimitError` | `429` |
+| `InternalServerError` | `500` and above |
+| `APIConnectionError` | no answer arrived (network error); `status` is `None` |
+| `APITimeoutError` | the request timed out (also an `APIConnectionError`) |
+
+Any other status raises the base `RoamifyError`.
+
+```python
+from roamify import NotFoundError, RateLimitError
+
+try:
+    roamify.vouchers.get(voucher_id)
+except NotFoundError:
+    ...  # no such voucher
+except RateLimitError as error:
+    ...  # slow down: error.headers.get("retry-after")
+```
+
+An unknown access token answers `404` (`API key not found`), raised as `AuthenticationError`. The instant order's
+`400` carries a `recovery` object in `error.body` when the order was created but the eSIM needs a `startDate`: finish it with
 `esims.provision`.
 
 ## Retries

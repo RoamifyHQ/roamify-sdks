@@ -140,7 +140,8 @@ methods whose query parameters are all optional also have an overload without th
 
 ## Errors
 
-Every failure is a `com.getroamify.sdk.RoamifyException` (a `RuntimeException`):
+Every failure is a `com.getroamify.sdk.RoamifyException` (a `RuntimeException`; the class thrown is one of the named
+errors below):
 
 | Method | Value |
 |---|---|
@@ -162,6 +163,42 @@ try {
   if ("REFUND_NOT_ELIGIBLE".equals(e.getErrorCode())) {
     // ...
   }
+  System.err.println(e.getStatus() + " " + e.getMessage());
+}
+```
+
+### Named errors
+
+The exception actually thrown is a subclass of `RoamifyException` chosen by status, so you can catch one case without
+reading `getStatus()`. Each one is still a `RoamifyException` with the same methods, in `com.getroamify.sdk`.
+
+| Exception | When |
+|---|---|
+| `BadRequestException` | `400` |
+| `AuthenticationException` | `401`; also a `404` whose code is `API_KEY_NOT_FOUND` or whose message contains "API key not found" |
+| `PermissionDeniedException` | `403` |
+| `NotFoundException` | any other `404` |
+| `ConflictException` | `409` |
+| `UnprocessableEntityException` | `422` |
+| `RateLimitException` | `429` |
+| `InternalServerException` | `500` and above |
+| `ApiConnectionException` | no answer arrived (network error); `getStatus()` is `null` |
+| `ApiTimeoutException` | the request timed out; also an `ApiConnectionException` |
+
+Any other status throws `RoamifyException` itself.
+
+```java
+import com.getroamify.sdk.NotFoundException;
+import com.getroamify.sdk.RateLimitException;
+import com.getroamify.sdk.RoamifyException;
+
+try {
+  roamify.orders().get(new OrdersGetParams().referenceId("order-1001"));
+} catch (NotFoundException e) {
+  // no order with this referenceId
+} catch (RateLimitException e) {
+  // wait, then try again (or set maxRetries); Retry-After is in e.getHeaders()
+} catch (RoamifyException e) {
   System.err.println(e.getStatus() + " " + e.getMessage());
 }
 ```

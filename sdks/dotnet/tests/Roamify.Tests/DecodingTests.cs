@@ -115,7 +115,7 @@ public class DecodingTests
         handler.Respond(HttpStatusCode.OK, "<html>not json</html>", "text/html");
         using (client)
         {
-            var error = await Assert.ThrowsAsync<RoamifyException>(() => client.Balance.GetAsync());
+            var error = await Assert.ThrowsAnyAsync<RoamifyException>(() => client.Balance.GetAsync());
             Assert.Equal(200, error.Status);
             Assert.Equal("<html>not json</html>", error.Body);
         }

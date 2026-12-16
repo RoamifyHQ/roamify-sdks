@@ -53,7 +53,7 @@ public class RetryTests
         handler.Respond(status, "{\"error\":\"down\"}").Respond(HttpStatusCode.OK, "{}");
         using (client)
         {
-            var error = await Assert.ThrowsAsync<RoamifyException>(() => client.Orders.CreateAsync(OrderBody));
+            var error = await Assert.ThrowsAnyAsync<RoamifyException>(() => client.Orders.CreateAsync(OrderBody));
             Assert.Equal((int)status, error.Status);
         }
 
@@ -68,7 +68,7 @@ public class RetryTests
         handler.Respond(HttpStatusCode.ServiceUnavailable, "{\"error\":\"down\"}");
         using (client)
         {
-            await Assert.ThrowsAsync<RoamifyException>(() => client.Vouchers.RevokeAsync("v1"));
+            await Assert.ThrowsAnyAsync<RoamifyException>(() => client.Vouchers.RevokeAsync("v1"));
         }
 
         Assert.Single(handler.Requests);
@@ -85,7 +85,7 @@ public class RetryTests
             await client.Balance.GetAsync();
             Assert.Equal(2, handler.Requests.Count);
 
-            var error = await Assert.ThrowsAsync<RoamifyException>(() => client.Orders.CreateAsync(OrderBody));
+            var error = await Assert.ThrowsAnyAsync<RoamifyException>(() => client.Orders.CreateAsync(OrderBody));
             Assert.Null(error.Status);
         }
 
@@ -130,7 +130,7 @@ public class RetryTests
         handler.Respond(HttpStatusCode.TooManyRequests, "{\"message\":\"slow down\",\"status\":\"failed\"}").Respond(HttpStatusCode.OK, "{}");
         using (client)
         {
-            var error = await Assert.ThrowsAsync<RoamifyException>(() => client.Balance.GetAsync());
+            var error = await Assert.ThrowsAnyAsync<RoamifyException>(() => client.Balance.GetAsync());
             Assert.Equal(429, error.Status);
         }
 
@@ -145,7 +145,7 @@ public class RetryTests
         handler.Respond(HttpStatusCode.ServiceUnavailable, "{}").Respond(HttpStatusCode.ServiceUnavailable, "{}").Respond(HttpStatusCode.ServiceUnavailable, "{}");
         using (client)
         {
-            var error = await Assert.ThrowsAsync<RoamifyException>(() => client.Balance.GetAsync());
+            var error = await Assert.ThrowsAnyAsync<RoamifyException>(() => client.Balance.GetAsync());
             Assert.Equal(503, error.Status);
         }
 

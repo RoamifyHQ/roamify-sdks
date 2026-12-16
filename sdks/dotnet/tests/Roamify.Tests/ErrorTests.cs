@@ -14,7 +14,7 @@ public class ErrorTests
             configure: r => r.Headers.Add("X-Request-Id", "req-1"));
         using (client)
         {
-            var error = await Assert.ThrowsAsync<RoamifyException>(() => client.Balance.GetAsync());
+            var error = await Assert.ThrowsAsync<AuthenticationException>(() => client.Balance.GetAsync());
             Assert.Equal(404, error.Status);
             Assert.Equal("API key not found", error.Message);
             Assert.Null(error.ErrorCode);
@@ -31,7 +31,7 @@ public class ErrorTests
             "{\"message\":\"The eSIM cannot be refunded\",\"status\":\"failed\",\"code\":\"REFUND_NOT_ELIGIBLE\",\"reasons\":[{\"code\":\"DATA_USED\",\"message\":\"Data was used\"}]}");
         using (client)
         {
-            var error = await Assert.ThrowsAsync<RoamifyException>(() =>
+            var error = await Assert.ThrowsAnyAsync<RoamifyException>(() =>
                 client.Refunds.CreateAsync(new Dictionary<string, object?> { ["iccid"] = "8940", ["productType"] = "esim", ["reason"] = "OTHER" }));
             Assert.Equal(422, error.Status);
             Assert.Equal("REFUND_NOT_ELIGIBLE", error.ErrorCode);
@@ -47,7 +47,7 @@ public class ErrorTests
         handler.Respond(HttpStatusCode.BadRequest, "{\"error\":\"\\\"packageId\\\" is required\"}");
         using (client)
         {
-            var error = await Assert.ThrowsAsync<RoamifyException>(() =>
+            var error = await Assert.ThrowsAnyAsync<RoamifyException>(() =>
                 client.Orders.CreateAsync(new Dictionary<string, object?> { ["items"] = new object[] { new { quantity = 1 } } }));
             Assert.Equal(400, error.Status);
             Assert.Equal("\"packageId\" is required", error.Message);
@@ -63,7 +63,7 @@ public class ErrorTests
             "{\"message\":\"This package needs a travel date\",\"status\":\"failed\",\"recovery\":{\"orderId\":\"o1\",\"referenceId\":\"my-ref-1\",\"hint\":\"Apply with a startDate\"}}");
         using (client)
         {
-            var error = await Assert.ThrowsAsync<RoamifyException>(() =>
+            var error = await Assert.ThrowsAnyAsync<RoamifyException>(() =>
                 client.Orders.CreateInstantAsync(new Dictionary<string, object?> { ["items"] = Array.Empty<object>() }));
             Assert.Equal("o1", error.BodyJson!.Value.GetProperty("recovery").GetProperty("orderId").GetString());
         }
@@ -76,7 +76,7 @@ public class ErrorTests
         handler.Respond(HttpStatusCode.BadGateway, "upstream down", "text/plain");
         using (client)
         {
-            var error = await Assert.ThrowsAsync<RoamifyException>(() => client.Esims.ListCountriesAsync());
+            var error = await Assert.ThrowsAnyAsync<RoamifyException>(() => client.Esims.ListCountriesAsync());
             Assert.Equal(502, error.Status);
             Assert.Equal("Bad Gateway", error.Message);
             Assert.Equal("upstream down", error.Body);
@@ -91,7 +91,7 @@ public class ErrorTests
         handler.Throw(cause);
         using (client)
         {
-            var error = await Assert.ThrowsAsync<RoamifyException>(() => client.Balance.GetAsync());
+            var error = await Assert.ThrowsAsync<ApiConnectionException>(() => client.Balance.GetAsync());
             Assert.Null(error.Status);
             Assert.Same(cause, error.InnerException);
             Assert.Null(error.ErrorCode);

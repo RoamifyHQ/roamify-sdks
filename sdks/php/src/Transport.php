@@ -113,7 +113,7 @@ final class Transport
             if ($answer instanceof ResponseInterface) {
                 throw RoamifyException::fromResponse($answer, $error);
             }
-            throw new RoamifyException('Network error: ' . $error->getMessage(), null, null, null, [], $error);
+            throw RoamifyException::fromNetworkError($error);
         }
 
         $status = $response->getStatusCode();
@@ -239,10 +239,10 @@ final class Transport
             $data = json_decode($content, false, 512, JSON_THROW_ON_ERROR);
             $result = ObjectSerializer::deserialize($data, '\\' . ltrim($type, '\\'), $response->getHeaders());
         } catch (\Throwable $error) {
-            throw new RoamifyException("The answer (HTTP {$status}) could not be read: " . $error->getMessage(), $status, null, $content, $response->getHeaders(), $error);
+            throw RoamifyException::forStatus($status, "The answer (HTTP {$status}) could not be read: " . $error->getMessage(), null, $content, $response->getHeaders(), $error);
         }
         if (!$result instanceof $type) {
-            throw new RoamifyException("The answer (HTTP {$status}) is not a {$type}.", $status, null, $content, $response->getHeaders());
+            throw RoamifyException::forStatus($status, "The answer (HTTP {$status}) is not a {$type}.", null, $content, $response->getHeaders());
         }
         if (($type::openAPITypes()['data'] ?? null) === 'mixed') {
             $plain = json_decode($content, true);

@@ -8,6 +8,16 @@ phpunit.xml.dist
 generate.sh
 src/Roamify.php
 src/RoamifyException.php
+src/ApiConnectionException.php
+src/ApiTimeoutException.php
+src/AuthenticationException.php
+src/BadRequestException.php
+src/ConflictException.php
+src/InternalServerException.php
+src/NotFoundException.php
+src/PermissionDeniedException.php
+src/RateLimitException.php
+src/UnprocessableEntityException.php
 src/Retry.php
 src/Webhooks.php
 src/Transport.php

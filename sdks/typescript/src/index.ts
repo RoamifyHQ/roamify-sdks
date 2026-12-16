@@ -11,7 +11,19 @@ export {
   RatesResource,
   AffiliateResource,
 } from './client.js';
-export { RoamifyError } from './errors.js';
+export {
+  RoamifyError,
+  BadRequestError,
+  AuthenticationError,
+  PermissionDeniedError,
+  NotFoundError,
+  ConflictError,
+  UnprocessableEntityError,
+  RateLimitError,
+  InternalServerError,
+  APIConnectionError,
+  APITimeoutError,
+} from './errors.js';
 export { Webhooks, WEBHOOK_SIGNATURE_HEADER } from './webhooks.js';
 export { VERSION } from './version.js';
 // Generated request/response models (types) and enum constants.

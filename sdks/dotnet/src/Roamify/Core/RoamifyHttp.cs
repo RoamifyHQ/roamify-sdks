@@ -116,7 +116,7 @@ namespace Roamify
                     {
                         throw;
                     }
-                    catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException || ex is System.IO.IOException)
+                    catch (Exception ex) when (IsTransportError(ex))
                     {
                         // Only GETs are repeated after a network error: a POST/PUT may have reached the API.
                         if (isGet && canRetry)
@@ -125,10 +125,11 @@ namespace Roamify
                             continue;
                         }
 
-                        string message = ex is OperationCanceledException
+                        bool timedOut = IsTimeout(ex);
+                        string message = timedOut
                             ? $"Request to {method} {path} timed out after {timeout.TotalSeconds:0.###} s."
                             : $"Request to {method} {path} failed: {ex.Message}";
-                        throw new RoamifyException(message, innerException: ex);
+                        throw RoamifyException.Create(message, innerException: ex, timedOut: timedOut);
                     }
 
                     using (response)
@@ -142,7 +143,7 @@ namespace Roamify
                         {
                             throw;
                         }
-                        catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException || ex is System.IO.IOException)
+                        catch (Exception ex) when (IsTransportError(ex))
                         {
                             if (isGet && canRetry)
                             {
@@ -150,10 +151,11 @@ namespace Roamify
                                 continue;
                             }
 
-                            string message = ex is OperationCanceledException
+                            bool timedOut = IsTimeout(ex);
+                            string message = timedOut
                                 ? $"Request to {method} {path} timed out after {timeout.TotalSeconds:0.###} s."
                                 : $"Reading the answer to {method} {path} failed: {ex.Message}";
-                            throw new RoamifyException(message, innerException: ex);
+                            throw RoamifyException.Create(message, innerException: ex, timedOut: timedOut);
                         }
 
                         int status = (int)response.StatusCode;
@@ -174,6 +176,20 @@ namespace Roamify
                 }
             }
         }
+
+        /// <summary>
+        /// A failure of the transport: no (complete) answer arrived. A cancellation through the caller's own token is
+        /// filtered out before this check and propagates unchanged.
+        /// </summary>
+        private static bool IsTransportError(Exception ex)
+            => ex is HttpRequestException || ex is OperationCanceledException || ex is TimeoutException || ex is System.IO.IOException;
+
+        /// <summary>
+        /// A timeout: the per-request timeout fired (a cancellation that was not the caller's), an
+        /// <see cref="HttpClient.Timeout"/> of an injected client, or a <see cref="TimeoutException"/> from a handler.
+        /// </summary>
+        private static bool IsTimeout(Exception ex)
+            => ex is OperationCanceledException || ex is TimeoutException || ex.InnerException is TimeoutException;
 
         private HttpRequestMessage BuildRequest(HttpMethod method, string url, byte[]? payload)
         {
@@ -204,7 +220,7 @@ namespace Roamify
             }
             catch (Exception ex) when (ex is JsonException || ex is ArgumentException || ex is InvalidOperationException || ex is FormatException)
             {
-                throw new RoamifyException(
+                throw RoamifyException.Create(
                     $"Could not decode the answer to {method} {path} as {typeof(T).Name}: {ex.Message}",
                     (int)response.StatusCode,
                     body: ParseBody(text),
@@ -230,7 +246,7 @@ namespace Roamify
                 message = string.IsNullOrEmpty(response.ReasonPhrase) ? $"HTTP {status}" : response.ReasonPhrase;
             }
 
-            return new RoamifyException(message!, status, code, body, CollectHeaders(response));
+            return RoamifyException.Create(message!, status, code, body, CollectHeaders(response));
         }
 
         private static string? StringProperty(JsonElement element, string name)

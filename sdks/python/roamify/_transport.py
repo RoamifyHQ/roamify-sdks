@@ -8,12 +8,13 @@ from __future__ import annotations
 import email.utils
 import json
 import random
+import socket
 import time
 from typing import Any, Callable, Dict, Mapping, Optional
 
 import urllib3
 
-from ._errors import RoamifyError
+from ._errors import APIConnectionError, APITimeoutError, RoamifyError
 from ._generated import rest
 
 __all__ = ["Transport", "backoff_delay", "parse_retry_after"]
@@ -52,6 +53,17 @@ def parse_retry_after(value: Optional[str], now: Optional[float] = None) -> Opti
         return None
     current = time.time() if now is None else now
     return max(0.0, min(MAX_DELAY, when.timestamp() - current))
+
+
+def _is_timeout(err: BaseException) -> bool:
+    """Whether a failed attempt ran out of time (as opposed to another network error)."""
+    if isinstance(err, urllib3.exceptions.MaxRetryError) and err.reason is not None:
+        err = err.reason
+    # urllib3 makes NewConnectionError (connection refused, DNS failure) a ConnectTimeoutError for
+    # backwards compatibility: that is not a timeout.
+    if isinstance(err, urllib3.exceptions.NewConnectionError):
+        return False
+    return isinstance(err, (urllib3.exceptions.TimeoutError, socket.timeout, TimeoutError))
 
 
 class _Response:
@@ -130,7 +142,8 @@ class Transport:
                     _sleep(backoff_delay(attempt))
                     attempt += 1
                     continue
-                raise RoamifyError(f"Network error: {err}") from err
+                error_cls = APITimeoutError if _is_timeout(err) else APIConnectionError
+                raise error_cls(f"Network error: {err}") from err
 
             status = int(resp.status)
             resp_headers = _headers_of(resp)

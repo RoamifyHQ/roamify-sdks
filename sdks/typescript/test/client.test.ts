@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { ENVIRONMENTS, Roamify, VERSION } from '../src/index.js';
+import { APIConnectionError, APITimeoutError, ENVIRONMENTS, Roamify, RoamifyError, VERSION } from '../src/index.js';
 import { client, fakeFetch, json } from './helpers.js';
 
 const savedKey = process.env.ROAMIFY_API_KEY;
@@ -95,7 +95,10 @@ describe('timeout', () => {
       })) as unknown as typeof fetch;
     const c = client(slow);
     const err = await c.balance.get({ timeout: 20 }).catch((e) => e);
-    expect(err.name).toBe('RoamifyError');
+    expect(err).toBeInstanceOf(APITimeoutError);
+    expect(err).toBeInstanceOf(APIConnectionError);
+    expect(err).toBeInstanceOf(RoamifyError);
+    expect(err.name).toBe('APITimeoutError');
     expect(err.status).toBeNull();
     expect(err.message).toMatch(/timed out after 20 ms/);
   });

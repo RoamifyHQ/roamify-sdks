@@ -229,6 +229,105 @@ class ErrorsTest < Minitest::Test
   end
 end
 
+class NamedErrorsTest < Minitest::Test
+  include ClientHelpers
+
+  NAMED = [Roamify::BadRequestError, Roamify::AuthenticationError, Roamify::PermissionDeniedError,
+           Roamify::NotFoundError, Roamify::ConflictError, Roamify::UnprocessableEntityError, Roamify::RateLimitError,
+           Roamify::InternalServerError, Roamify::APIConnectionError, Roamify::APITimeoutError].freeze
+
+  CASES = [
+    [400, { error: "\"packageId\" is required" }, Roamify::BadRequestError],
+    [401, { message: "Unauthorized", status: "failed" }, Roamify::AuthenticationError],
+    [404, { message: "API key not found, please make sure you have provided a valid API key", status: "failed" },
+     Roamify::AuthenticationError],
+    [404, { message: "api KEY Not Found", status: "failed" }, Roamify::AuthenticationError],
+    [404, { message: "Invalid credentials", status: "failed", code: "API_KEY_NOT_FOUND" }, Roamify::AuthenticationError],
+    [403, { message: "Forbidden", status: "failed" }, Roamify::PermissionDeniedError],
+    [404, { message: "Order not found", status: "failed" }, Roamify::NotFoundError],
+    [409, { message: "Duplicate referenceId", status: "failed" }, Roamify::ConflictError],
+    [422, { message: "The eSIM cannot be refunded", status: "failed", code: "REFUND_NOT_ELIGIBLE" },
+     Roamify::UnprocessableEntityError],
+    [429, { message: "rate limited", status: "failed" }, Roamify::RateLimitError],
+    [500, { error: "boom" }, Roamify::InternalServerError],
+    [502, "<html>Bad Gateway</html>", Roamify::InternalServerError],
+    [503, { message: "unavailable", status: "failed" }, Roamify::InternalServerError],
+    [418, { message: "I'm a teapot", status: "failed" }, Roamify::Error],
+    [405, { message: "Method not allowed", status: "failed" }, Roamify::Error]
+  ].freeze
+
+  def test_each_status_raises_its_named_error
+    CASES.each do |status, body, expected|
+      client, = client_with([status, body])
+      error = assert_raises(Roamify::Error) { client.balance.get }
+      assert_instance_of expected, error, "#{status} #{body.inspect}"
+      assert_equal status, error.status
+      assert_kind_of Roamify::Error, error
+      (NAMED - [expected]).each do |other|
+        refute_kind_of other, error, "#{status} #{body.inspect} is also #{other}"
+      end
+    end
+  end
+
+  def test_named_error_keeps_every_attribute
+    client, = client_with([422, { message: "The eSIM cannot be refunded", status: "failed", code: "REFUND_NOT_ELIGIBLE" },
+                           { "X-Request-Id" => "abc" }])
+    error = assert_raises(Roamify::UnprocessableEntityError) { client.refunds.create({ productType: "esim", reason: "OTHER" }) }
+    assert_equal 422, error.status
+    assert_equal "REFUND_NOT_ELIGIBLE", error.code
+    assert_equal "The eSIM cannot be refunded", error.message
+    assert_equal "failed", error.body["status"]
+    assert_equal "abc", error.headers["x-request-id"]
+    assert_includes error.inspect, "Roamify::UnprocessableEntityError"
+  end
+
+  def test_every_named_error_is_the_base_error
+    NAMED.each do |klass|
+      assert_operator klass, :<, Roamify::Error
+      assert_operator klass, :<, StandardError
+      error = klass.new("m", status: 404, code: "C", body: { "a" => 1 }, headers: { "x" => "y" })
+      assert_equal [404, "C", { "a" => 1 }, { "x" => "y" }, "m"],
+                   [error.status, error.code, error.body, error.headers, error.message]
+    end
+    assert_operator Roamify::APITimeoutError, :<, Roamify::APIConnectionError
+  end
+
+  def test_rescue_base_catches_named
+    client, = client_with([404, { message: "Order not found", status: "failed" }])
+    rescued = begin
+      client.balance.get
+    rescue Roamify::Error => e
+      e
+    end
+    assert_instance_of Roamify::NotFoundError, rescued
+  end
+
+  def test_network_error_is_a_connection_error
+    client, = client_with(Errno::ECONNREFUSED.new("connect(2)"))
+    error = assert_raises(Roamify::APIConnectionError) { client.balance.get }
+    assert_instance_of Roamify::APIConnectionError, error
+    assert_nil error.status
+    assert_instance_of Errno::ECONNREFUSED, error.cause
+  end
+
+  def test_timeout_is_a_timeout_and_a_connection_error
+    [Net::ReadTimeout.new, Net::OpenTimeout.new("open"), Timeout::Error.new("t"), Errno::ETIMEDOUT.new].each do |raised|
+      client, = client_with(raised)
+      error = assert_raises(Roamify::APITimeoutError) { client.balance.get }
+      assert_kind_of Roamify::APIConnectionError, error
+      assert_kind_of Roamify::Error, error
+      assert_nil error.status
+      assert_same raised, error.cause
+    end
+  end
+
+  def test_decode_failure_on_success_is_the_base_error
+    client, = client_with([200, "[1, 2]"])
+    error = assert_raises(Roamify::Error) { client.balance.get }
+    assert_instance_of Roamify::Error, error
+  end
+end
+
 class RetriesTest < Minitest::Test
   include ClientHelpers
 

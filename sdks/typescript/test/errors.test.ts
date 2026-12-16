@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { RoamifyError } from '../src/index.js';
+import {
+  APIConnectionError,
+  APITimeoutError,
+  AuthenticationError,
+  BadRequestError,
+  ConflictError,
+  InternalServerError,
+  NotFoundError,
+  PermissionDeniedError,
+  RateLimitError,
+  RoamifyError,
+  UnprocessableEntityError,
+} from '../src/index.js';
 import { client, fakeFetch, json } from './helpers.js';
 
 async function failure(p: Promise<unknown>): Promise<RoamifyError> {
@@ -24,7 +36,8 @@ describe('errors', () => {
     expect(err.code).toBeNull();
     expect(err.body).toEqual(body);
     expect(err.headers?.['x-request-id']).toBe('req_1');
-    expect(err.name).toBe('RoamifyError');
+    expect(err).toBeInstanceOf(ConflictError);
+    expect(err.name).toBe('ConflictError');
   });
 
   it('maps the refund form {message, status, code, ...}', async () => {
@@ -84,5 +97,77 @@ describe('errors', () => {
     expect(err.code).toBeNull();
     expect(err.cause).toBe(boom);
     expect(err.message).toContain('fetch failed');
+    expect(err).toBeInstanceOf(APIConnectionError);
+    expect(err).not.toBeInstanceOf(APITimeoutError);
+    expect(err.name).toBe('APIConnectionError');
+  });
+});
+
+describe('named errors', () => {
+  const rows: Array<[string, number, Record<string, unknown>, new (...args: any[]) => RoamifyError, string]> = [
+    ['400', 400, { error: '"packageId" is required' }, BadRequestError, 'BadRequestError'],
+    ['401', 401, { message: 'Unauthorized', status: 'failed' }, AuthenticationError, 'AuthenticationError'],
+    ['404 with code API_KEY_NOT_FOUND', 404, { message: 'Unknown token', status: 'failed', code: 'API_KEY_NOT_FOUND' }, AuthenticationError, 'AuthenticationError'],
+    ['404 "API key not found"', 404, { message: 'API key not found', status: 'failed' }, AuthenticationError, 'AuthenticationError'],
+    ['404 "api KEY Not Found" (any case)', 404, { error: 'Error: api KEY Not Found.' }, AuthenticationError, 'AuthenticationError'],
+    ['403', 403, { message: 'Forbidden', status: 'failed' }, PermissionDeniedError, 'PermissionDeniedError'],
+    ['any other 404', 404, { message: 'eSIM not found', status: 'failed' }, NotFoundError, 'NotFoundError'],
+    ['409', 409, { message: 'Insufficient balance', status: 'failed' }, ConflictError, 'ConflictError'],
+    ['422', 422, { message: 'Not eligible', status: 'failed', code: 'REFUND_NOT_ELIGIBLE' }, UnprocessableEntityError, 'UnprocessableEntityError'],
+    ['429', 429, { message: 'Too many requests', status: 'failed' }, RateLimitError, 'RateLimitError'],
+    ['500', 500, { error: 'Internal error' }, InternalServerError, 'InternalServerError'],
+    ['503', 503, { message: 'Unavailable' }, InternalServerError, 'InternalServerError'],
+  ];
+
+  it.each(rows)('%s', async (_label, status, body, Expected, name) => {
+    const f = fakeFetch(json(status, body, { 'x-request-id': 'req_n' }));
+    const err = await failure(client(f.fetch).balance.get());
+    expect(err).toBeInstanceOf(Expected);
+    expect(err).toBeInstanceOf(RoamifyError);
+    expect(err.constructor).toBe(Expected);
+    expect(err.name).toBe(name);
+    expect(err.status).toBe(status);
+    expect(err.message).toBe((body.message ?? body.error) as string);
+    expect(err.code).toBe((body.code as string | undefined) ?? null);
+    expect(err.body).toEqual(body);
+    expect(err.headers?.['x-request-id']).toBe('req_n');
+  });
+
+  it('gives the base error for an unlisted status such as 418', async () => {
+    const f = fakeFetch(json(418, { message: "I'm a teapot" }));
+    const err = await failure(client(f.fetch).balance.get());
+    expect(err.constructor).toBe(RoamifyError);
+    expect(err.name).toBe('RoamifyError');
+    expect(err.status).toBe(418);
+    expect(err.message).toBe("I'm a teapot");
+  });
+
+  it('keeps every named error a RoamifyError with the base fields', () => {
+    const classes = [
+      BadRequestError,
+      AuthenticationError,
+      PermissionDeniedError,
+      NotFoundError,
+      ConflictError,
+      UnprocessableEntityError,
+      RateLimitError,
+      InternalServerError,
+      APIConnectionError,
+      APITimeoutError,
+    ];
+    const cause = new Error('root');
+    for (const Cls of classes) {
+      const err = new Cls('m', { status: 400, code: 'C', body: { a: 1 }, headers: { h: 'v' }, cause });
+      expect(err).toBeInstanceOf(RoamifyError);
+      expect(err).toBeInstanceOf(Error);
+      expect(err.name).toBe(Cls.name);
+      expect(err.message).toBe('m');
+      expect(err.status).toBe(400);
+      expect(err.code).toBe('C');
+      expect(err.body).toEqual({ a: 1 });
+      expect(err.headers).toEqual({ h: 'v' });
+      expect(err.cause).toBe(cause);
+    }
+    expect(new APITimeoutError('t')).toBeInstanceOf(APIConnectionError);
   });
 });

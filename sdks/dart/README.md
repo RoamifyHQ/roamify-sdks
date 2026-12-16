@@ -154,6 +154,38 @@ The API answers errors in three forms: `{message, status: "failed"}`, `{message,
 and `{error}` for validation errors and unexpected 500s. An unknown access token answers `404` ("API key not found").
 When an instant order needs a travel date, its `400` carries a `recovery` object in `body`.
 
+The exception actually thrown is a subclass of `RoamifyException` chosen by status, so you can catch one case without
+reading `status`. Each one still has every field above.
+
+| Exception | When |
+|---|---|
+| `BadRequestException` | `400` |
+| `AuthenticationException` | `401`; also a `404` whose `code` is `API_KEY_NOT_FOUND` or whose message says "API key not found" |
+| `PermissionDeniedException` | `403` |
+| `NotFoundException` | any other `404` |
+| `ConflictException` | `409` |
+| `UnprocessableEntityException` | `422` |
+| `RateLimitException` | `429` |
+| `InternalServerException` | `500` and above |
+| `ApiConnectionException` | no answer arrived (network error); `status` is null |
+| `ApiTimeoutException` | the request timed out; a subclass of `ApiConnectionException` |
+
+Any other status throws `RoamifyException` itself.
+
+```dart
+try {
+  final order = await roamify.orders.get(referenceId: 'my-ref-1');
+  print(order.data);
+} on NotFoundException {
+  // no order with that referenceId yet: safe to place it
+} on RateLimitException catch (e) {
+  // too many requests; e.headers['retry-after'] may say how long to wait (or set maxRetries)
+  print('Rate limited: ${e.message}');
+} on ApiTimeoutException {
+  // no answer in time; the request may still have reached the API
+}
+```
+
 ```dart
 try {
   await roamify.refunds.create({

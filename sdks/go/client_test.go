@@ -3,6 +3,7 @@ package roamify
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -371,6 +372,138 @@ func TestTimeout(t *testing.T) {
 	// A per-call timeout overrides the client's.
 	if _, err := c.Balance.Get(context.Background(), WithRequestTimeout(5*time.Second)); err != nil {
 		t.Errorf("per-call timeout: %v", err)
+	}
+}
+
+// --- named errors ---
+
+var namedErrors = map[string]error{
+	"ErrBadRequest": ErrBadRequest, "ErrAuthentication": ErrAuthentication, "ErrPermissionDenied": ErrPermissionDenied,
+	"ErrNotFound": ErrNotFound, "ErrConflict": ErrConflict, "ErrUnprocessableEntity": ErrUnprocessableEntity,
+	"ErrRateLimit": ErrRateLimit, "ErrInternalServer": ErrInternalServer, "ErrConnection": ErrConnection,
+	"ErrTimeout": ErrTimeout,
+}
+
+// checkNamed checks that err is a *Error that matches exactly the named errors in want.
+func checkNamed(t *testing.T, err error, want ...string) {
+	t.Helper()
+	asError(t, err) // every named error is still *roamify.Error
+	for name, sentinel := range namedErrors {
+		expected := false
+		for _, w := range want {
+			expected = expected || w == name
+		}
+		if got := errors.Is(err, sentinel); got != expected {
+			t.Errorf("errors.Is(%v, %s) = %v, want %v", err, name, got, expected)
+		}
+	}
+}
+
+func TestNamedErrorsByStatus(t *testing.T) {
+	cases := []struct {
+		name   string
+		status int
+		body   string
+		want   []string
+	}{
+		{"400", 400, `{"error":"\"packageId\" is required"}`, []string{"ErrBadRequest"}},
+		{"401", 401, `{"message":"Unauthorized","status":"failed"}`, []string{"ErrAuthentication"}},
+		{"404 api key by message", 404, `{"message":"API key not found, please make sure you have provided a valid API key","status":"failed"}`, []string{"ErrAuthentication"}},
+		{"404 api key by message any case", 404, `{"message":"api KEY Not Found","status":"failed"}`, []string{"ErrAuthentication"}},
+		{"404 api key by code", 404, `{"message":"Invalid credentials","status":"failed","code":"API_KEY_NOT_FOUND"}`, []string{"ErrAuthentication"}},
+		{"403", 403, `{"message":"Forbidden","status":"failed"}`, []string{"ErrPermissionDenied"}},
+		{"404", 404, `{"message":"Order not found","status":"failed"}`, []string{"ErrNotFound"}},
+		{"409", 409, `{"message":"Already exists","status":"failed"}`, []string{"ErrConflict"}},
+		{"422", 422, `{"message":"The eSIM cannot be refunded","status":"failed","code":"REFUND_NOT_ELIGIBLE"}`, []string{"ErrUnprocessableEntity"}},
+		{"429", 429, `{"message":"rate limited","status":"failed"}`, []string{"ErrRateLimit"}},
+		{"500", 500, `{"error":"boom"}`, []string{"ErrInternalServer"}},
+		{"502", 502, `<html>Bad Gateway</html>`, []string{"ErrInternalServer"}},
+		{"503", 503, `{"message":"unavailable","status":"failed"}`, []string{"ErrInternalServer"}},
+		{"418 unlisted", 418, `{"message":"I'm a teapot","status":"failed"}`, nil},
+		{"405 unlisted", 405, `{"message":"Method not allowed","status":"failed"}`, nil},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFakeServer(t, reply{tc.status, tc.body, nil, 0})
+			c, _ := newTestClient(t, f)
+			_, err := c.Balance.Get(context.Background())
+			if e := asError(t, err); e.Status != tc.status {
+				t.Fatalf("status %d", e.Status)
+			}
+			checkNamed(t, err, tc.want...)
+		})
+	}
+}
+
+func TestNamedErrorsSurviveWrapping(t *testing.T) {
+	f := newFakeServer(t, reply{404, `{"message":"Order not found","status":"failed"}`, nil, 0})
+	c, _ := newTestClient(t, f)
+	_, err := c.Balance.Get(context.Background())
+	wrapped := fmt.Errorf("loading order: %w", err)
+	if !errors.Is(wrapped, ErrNotFound) || errors.Is(wrapped, ErrAuthentication) {
+		t.Errorf("wrapped %v", wrapped)
+	}
+	if e := asError(t, wrapped); e.Status != 404 {
+		t.Errorf("%+v", e)
+	}
+}
+
+func TestNetworkErrorIsConnection(t *testing.T) {
+	f := newFakeServer(t, reply{200, `{}`, nil, 0})
+	address := f.URL
+	f.Close()
+	c, err := New("k", WithBaseURL(address))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = c.Balance.Get(context.Background())
+	checkNamed(t, err, "ErrConnection")
+	if errors.Unwrap(err) == nil {
+		t.Error("Unwrap returned no cause")
+	}
+}
+
+func TestTimeoutIsTimeoutAndConnection(t *testing.T) {
+	f := newFakeServer(t, reply{200, `{}`, nil, 300 * time.Millisecond})
+	c, _ := newTestClient(t, f, WithTimeout(50*time.Millisecond))
+	_, err := c.Balance.Get(context.Background())
+	checkNamed(t, err, "ErrTimeout", "ErrConnection")
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("cause %v", errors.Unwrap(err))
+	}
+}
+
+func TestTransportTimeoutIsTimeout(t *testing.T) {
+	transport := roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		return nil, timeoutError{}
+	})
+	c, err := New("k", WithBaseURL("http://roamify.test"), WithHTTPClient(&http.Client{Transport: transport}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = c.Balance.Get(context.Background())
+	checkNamed(t, err, "ErrTimeout", "ErrConnection")
+}
+
+type timeoutError struct{}
+
+func (timeoutError) Error() string   { return "i/o timeout" }
+func (timeoutError) Timeout() bool   { return true }
+func (timeoutError) Temporary() bool { return true }
+
+func TestCancelledContextIsConnectionNotTimeout(t *testing.T) {
+	f := newFakeServer(t, reply{200, `{}`, nil, 0})
+	c, _ := newTestClient(t, f)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err := c.Balance.Get(ctx)
+	checkNamed(t, err, "ErrConnection")
+}
+
+func TestNilErrorMatchesNothing(t *testing.T) {
+	var e *Error
+	if e.Is(ErrNotFound) || (&Error{Status: 404}).Is(nil) {
+		t.Error("nil matched")
 	}
 }
 

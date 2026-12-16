@@ -3,6 +3,7 @@
 package roamify
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -14,10 +15,42 @@ import (
 	"strings"
 )
 
+// The named errors. A *Error matches them with errors.Is, chosen by its status, so a caller can test one case without
+// reading Status:
+//
+//	if errors.Is(err, roamify.ErrNotFound) { ... }
+//
+// Each is a sentinel to compare against, never returned by itself: the error returned is always a *Error.
+var (
+	// ErrBadRequest matches a 400 answer.
+	ErrBadRequest = errors.New("roamify: bad request")
+	// ErrAuthentication matches a 401 answer, and a 404 whose code is API_KEY_NOT_FOUND or whose message contains
+	// "api key not found" (any case): the API answers an unknown access token with 404.
+	ErrAuthentication = errors.New("roamify: authentication failed")
+	// ErrPermissionDenied matches a 403 answer.
+	ErrPermissionDenied = errors.New("roamify: permission denied")
+	// ErrNotFound matches any other 404 answer.
+	ErrNotFound = errors.New("roamify: not found")
+	// ErrConflict matches a 409 answer.
+	ErrConflict = errors.New("roamify: conflict")
+	// ErrUnprocessableEntity matches a 422 answer.
+	ErrUnprocessableEntity = errors.New("roamify: unprocessable entity")
+	// ErrRateLimit matches a 429 answer.
+	ErrRateLimit = errors.New("roamify: rate limited")
+	// ErrInternalServer matches an answer with status 500 or above.
+	ErrInternalServer = errors.New("roamify: internal server error")
+	// ErrConnection matches a failure where no answer arrived (network error, timeout, cancelled context).
+	ErrConnection = errors.New("roamify: connection failed")
+	// ErrTimeout matches a request that timed out. A timeout also matches ErrConnection.
+	ErrTimeout = errors.New("roamify: request timed out")
+)
+
 // Error is the error of every failed call. Read it with errors.As:
 //
 //	var apiErr *roamify.Error
 //	if errors.As(err, &apiErr) && apiErr.Status == 404 { ... }
+//
+// or test one case with errors.Is and the named errors (ErrNotFound, ErrRateLimit, ...).
 //
 // For an answer from the API, Status is the HTTP status and Body the parsed JSON body (or the raw text when it is not
 // JSON). The API sends three error forms, all read into the same fields:
@@ -43,6 +76,7 @@ type Error struct {
 	Err error
 
 	network bool
+	timeout bool
 }
 
 // Error formats the error as "roamify: <status> <message> (<code>)".
@@ -65,6 +99,48 @@ func (e *Error) Error() string {
 // Unwrap returns the underlying error, if any.
 func (e *Error) Unwrap() error { return e.Err }
 
+// Is reports whether the error matches target, one of the named errors (ErrNotFound, ErrTimeout, ...), so that
+// errors.Is(err, roamify.ErrNotFound) works. An answer with a status that has no named error matches none of them.
+// errors.Is also goes on to the underlying error, so errors.Is(err, context.DeadlineExceeded) still works.
+func (e *Error) Is(target error) bool {
+	if e == nil {
+		return false
+	}
+	switch target {
+	case ErrConnection:
+		return e.Status == 0 && e.network
+	case ErrTimeout:
+		return e.Status == 0 && e.network && e.timeout
+	}
+	return target != nil && e.named() == target
+}
+
+// named returns the named error of an answer from the API, chosen by its status, or nil when none applies.
+func (e *Error) named() error {
+	switch {
+	case e.Status == http.StatusBadRequest:
+		return ErrBadRequest
+	case e.Status == http.StatusUnauthorized:
+		return ErrAuthentication
+	case e.Status == http.StatusForbidden:
+		return ErrPermissionDenied
+	case e.Status == http.StatusNotFound:
+		if e.Code == "API_KEY_NOT_FOUND" || strings.Contains(strings.ToLower(e.Message), "api key not found") {
+			return ErrAuthentication
+		}
+		return ErrNotFound
+	case e.Status == http.StatusConflict:
+		return ErrConflict
+	case e.Status == http.StatusUnprocessableEntity:
+		return ErrUnprocessableEntity
+	case e.Status == http.StatusTooManyRequests:
+		return ErrRateLimit
+	case e.Status >= http.StatusInternalServerError:
+		return ErrInternalServer
+	}
+	return nil
+}
+
 // toError builds the Error of a failed attempt from what the generated service returned.
 func toError(resp *http.Response, err error) *Error {
 	if resp == nil {
@@ -75,6 +151,7 @@ func toError(resp *http.Response, err error) *Error {
 		var urlErr *url.Error
 		var netErr net.Error
 		e.network = errors.As(err, &urlErr) || errors.As(err, &netErr)
+		e.timeout = errors.Is(err, context.DeadlineExceeded) || (errors.As(err, &netErr) && netErr.Timeout())
 		return e
 	}
 	e := &Error{Status: resp.StatusCode, Headers: resp.Header}

@@ -1,15 +1,31 @@
-"""The one error type of the SDK."""
+"""The error types of the SDK: the base ``RoamifyError`` and its named subclasses."""
 
 from __future__ import annotations
 
 import json
-from typing import Any, Mapping, Optional
+from typing import Any, Dict, Mapping, Optional, Type
 
-__all__ = ["RoamifyError"]
+__all__ = [
+    "RoamifyError",
+    "BadRequestError",
+    "AuthenticationError",
+    "PermissionDeniedError",
+    "NotFoundError",
+    "ConflictError",
+    "UnprocessableEntityError",
+    "RateLimitError",
+    "InternalServerError",
+    "APIConnectionError",
+    "APITimeoutError",
+]
 
 
 class RoamifyError(Exception):
     """Raised for every non-2xx answer, and for network errors and timeouts.
+
+    The error actually raised is one of the named subclasses (``NotFoundError``, ``RateLimitError``,
+    ``APIConnectionError``, ...) when one fits the status, so one case can be caught without reading
+    ``status``. Every one of them is still a ``RoamifyError`` with the same attributes.
 
     Attributes:
         status: the HTTP status, or ``None`` when no answer arrived (network error, timeout; the original
@@ -51,7 +67,7 @@ class RoamifyError(Exception):
         return f"{self.status}: {self.message}"
 
     def __repr__(self) -> str:
-        return f"RoamifyError(status={self.status!r}, code={self.code!r}, message={self.message!r})"
+        return f"{type(self).__name__}(status={self.status!r}, code={self.code!r}, message={self.message!r})"
 
     @classmethod
     def from_response(
@@ -77,4 +93,70 @@ class RoamifyError(Exception):
         if message is None:
             message = reason or f"HTTP {status}"
         lower = {str(k).lower(): str(v) for k, v in headers.items()}
-        return cls(message, status=status, code=code, body=body, headers=lower)
+        error_cls = error_class_for(status, code, message) if cls is RoamifyError else cls
+        return error_cls(message, status=status, code=code, body=body, headers=lower)
+
+
+class BadRequestError(RoamifyError):
+    """``400``."""
+
+
+class AuthenticationError(RoamifyError):
+    """``401``, and a ``404`` that means an unknown access token.
+
+    That ``404`` has the ``code`` ``API_KEY_NOT_FOUND`` or a message containing "API key not found" (any case).
+    """
+
+
+class PermissionDeniedError(RoamifyError):
+    """``403``."""
+
+
+class NotFoundError(RoamifyError):
+    """Any other ``404``."""
+
+
+class ConflictError(RoamifyError):
+    """``409``."""
+
+
+class UnprocessableEntityError(RoamifyError):
+    """``422``."""
+
+
+class RateLimitError(RoamifyError):
+    """``429``."""
+
+
+class InternalServerError(RoamifyError):
+    """``500`` and above."""
+
+
+class APIConnectionError(RoamifyError):
+    """No answer arrived (network error). ``status`` is ``None``; the original error is ``__cause__``."""
+
+
+class APITimeoutError(APIConnectionError):
+    """The request timed out. Also an ``APIConnectionError``."""
+
+
+_BY_STATUS: Dict[int, Type[RoamifyError]] = {
+    400: BadRequestError,
+    401: AuthenticationError,
+    403: PermissionDeniedError,
+    404: NotFoundError,
+    409: ConflictError,
+    422: UnprocessableEntityError,
+    429: RateLimitError,
+}
+
+
+def error_class_for(status: Optional[int], code: Optional[str], message: str) -> Type[RoamifyError]:
+    """The class of the error for an HTTP answer with this status (the base class when no named error fits)."""
+    if status is None:
+        return RoamifyError
+    if status == 404 and (code == "API_KEY_NOT_FOUND" or "api key not found" in (message or "").lower()):
+        return AuthenticationError
+    if status >= 500:
+        return InternalServerError
+    return _BY_STATUS.get(status, RoamifyError)

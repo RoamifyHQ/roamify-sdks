@@ -148,8 +148,42 @@ try {
 }
 ```
 
-An unknown access token answers `404` (`API key not found`). The instant order's `400` carries a `recovery`
-object in `err.body` when the order was created but the eSIM needs a `startDate`: finish it with
+The error thrown is a named subclass of `RoamifyError` when one fits, so one case can be caught without reading
+`status`. Each is still a `RoamifyError` with the fields above:
+
+| Class | When |
+|---|---|
+| `BadRequestError` | `400` |
+| `AuthenticationError` | `401`, and the `404` of an unknown access token (`API key not found`) |
+| `PermissionDeniedError` | `403` |
+| `NotFoundError` | any other `404` |
+| `ConflictError` | `409` |
+| `UnprocessableEntityError` | `422` |
+| `RateLimitError` | `429` |
+| `InternalServerError` | `500` and above |
+| `APIConnectionError` | no answer arrived (network error); `status` is `null` |
+| `APITimeoutError` | the request timed out (also an `APIConnectionError`) |
+
+Any other status throws the base `RoamifyError`.
+
+```ts
+import { NotFoundError, RateLimitError } from '@roamify/sdk';
+
+try {
+  await roamify.vouchers.get(voucherId);
+} catch (err) {
+  if (err instanceof NotFoundError) {
+    // no such voucher
+  } else if (err instanceof RateLimitError) {
+    // slow down: err.headers?.['retry-after']
+  } else {
+    throw err;
+  }
+}
+```
+
+An unknown access token answers `404` (`API key not found`), thrown as `AuthenticationError`. The instant order's
+`400` carries a `recovery` object in `err.body` when the order was created but the eSIM needs a `startDate`: finish it with
 `esims.provision`.
 
 ## Retries

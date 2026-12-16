@@ -145,7 +145,7 @@ public class ClientTests
         };
         using (client)
         {
-            var error = await Assert.ThrowsAsync<RoamifyException>(() =>
+            var error = await Assert.ThrowsAsync<ApiTimeoutException>(() =>
                 client.Balance.GetAsync(options: new RequestOptions { Timeout = TimeSpan.FromMilliseconds(50) }));
             Assert.Null(error.Status);
             Assert.Contains("timed out", error.Message);

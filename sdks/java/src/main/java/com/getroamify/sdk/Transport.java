@@ -17,7 +17,7 @@ import java.util.Map;
 
 /**
  * The part of the Roamify client that is not one method per route: headers, timeouts, sending through the generated
- * Api classes and turning a failure into a {@link RoamifyException}.
+ * Api classes and turning a failure into a {@link RoamifyException} (one of its named subclasses).
  *
  * <p>Internal: made by {@link Roamify}; public only because the resource classes live in another package.
  */
@@ -126,11 +126,12 @@ public final class Transport {
   private RuntimeException toRoamifyException(String operation, ApiException e) {
     Throwable cause = e.getCause();
     if (cause instanceof JsonProcessingException) {
+      // Not an error answer and not a network error, so the base error itself.
       return new RoamifyException("The answer of " + operation + " could not be read: "
           + ((JsonProcessingException) cause).getOriginalMessage(), null, null, null, null, cause);
     }
     if (cause instanceof IOException || cause instanceof InterruptedException) {
-      return new RoamifyException("Network error: " + describe(cause), null, null, null, null, cause);
+      return RoamifyException.forNetworkError(cause);
     }
     if (e.getResponseHeaders() == null) {
       // Raised by the generated code before sending (a required argument is missing).
@@ -163,12 +164,7 @@ public final class Transport {
     if (message == null) {
       message = reasonPhrase(status);
     }
-    return new RoamifyException(message, status, code, body, headers(e.getResponseHeaders()), e);
-  }
-
-  private static String describe(Throwable cause) {
-    String text = cause.getMessage();
-    return text == null || text.isEmpty() ? cause.getClass().getSimpleName() : text;
+    return RoamifyException.forStatus(status, message, code, body, headers(e.getResponseHeaders()), e);
   }
 
   private static String nonEmptyString(Object value) {

@@ -59,6 +59,30 @@ downloads it to `.cache/` when unset). Hand-written files are listed in each SDK
    The API's three error forms: `{message, status: "failed"}`, `{message, status, code, ...}` on refunds,
    and `{error}` for validation errors and unexpected 500s. An unknown access token answers `404`
    ("API key not found"). The instant order's `400` carries a `recovery` object in `body`.
+
+   **Named errors.** The error actually raised is a subclass of the base error, chosen by status, so
+   callers can catch one case without reading `status`. Every one is still the base error with the same
+   fields. Names (TS/Python/Ruby use `...Error`; Java/.NET/PHP/Dart use `...Exception`, e.g.
+   `NotFoundException`, `ApiConnectionException`):
+
+   | Name | When |
+   |---|---|
+   | `BadRequestError` | `400` |
+   | `AuthenticationError` | `401`; also a `404` whose `code` is `API_KEY_NOT_FOUND` or whose message contains "api key not found" (any case) |
+   | `PermissionDeniedError` | `403` |
+   | `NotFoundError` | any other `404` |
+   | `ConflictError` | `409` |
+   | `UnprocessableEntityError` | `422` |
+   | `RateLimitError` | `429` |
+   | `InternalServerError` | `500` and above |
+   | `APIConnectionError` | no answer arrived (network error); `status` null/0 |
+   | `APITimeoutError` | the request timed out; a subclass of `APIConnectionError` |
+
+   Any other status raises the base error itself. Go has no subclasses: `*roamify.Error` stays the one
+   type, and its `Is` method matches the sentinels `ErrBadRequest`, `ErrAuthentication`,
+   `ErrPermissionDenied`, `ErrNotFound`, `ErrConflict`, `ErrUnprocessableEntity`, `ErrRateLimit`,
+   `ErrInternalServer`, `ErrConnection` and `ErrTimeout` (a timeout also matches `ErrConnection`), so
+   `errors.Is(err, roamify.ErrNotFound)` works.
 7. **Retries (opt-in).** With `maxRetries > 0`: retry `429` for every method (the API rejects it before
    the endpoint runs); retry network errors and `500`, `502`, `503`, `504` only for `GET`. Never retry a
    `POST`/`PUT` on a 5xx or a network error: it can create a second order, voucher batch or policy.
@@ -83,6 +107,8 @@ Unit tests run against a local fake transport or a local HTTP server, never agai
   until its method exists), including a path parameter that needs URL-encoding and query encoding;
 - decoding of a realistic success response for a few calls (with an extra unknown field);
 - the three error forms -> `RoamifyError` fields; a network error;
+- named errors: each row of the table above (the 404 "API key not found" case included), an unlisted status
+  such as `418` giving the base error, and every named error still being the base error;
 - retries: 429 then 200 on POST; 503 then 200 on GET; 503 on POST not retried; `Retry-After`;
   `maxRetries` 0 means one attempt;
 - webhook verification as above.

@@ -12,6 +12,10 @@ First release.
   `refunds`, `insurance`, `rates`, `affiliate`, with snake_case keyword arguments for query parameters.
   Answers are the generated models.
 - `Roamify::Error` for every failure (status, message, code, body, headers, cause).
+- Named errors, all subclasses of `Roamify::Error` chosen by status: `BadRequestError`, `AuthenticationError` (401,
+  and the 404 "API key not found"), `PermissionDeniedError`, `NotFoundError`, `ConflictError`,
+  `UnprocessableEntityError`, `RateLimitError`, `InternalServerError`, `APIConnectionError` and `APITimeoutError`
+  (a subclass of `APIConnectionError`).
 - Opt-in retries: 429 for every method; network errors and 500/502/503/504 for GET only; backoff from 500 ms with
   full jitter, `Retry-After` honoured, both capped at 30 s.
 - `Roamify::Webhooks.verify_signature` for the `X-Roamify-Signature` header.

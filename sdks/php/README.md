@@ -129,7 +129,7 @@ return `data` as plain JSON (arrays), because its shape depends on the request.
 
 ## Errors
 
-Every failure is a `Roamify\RoamifyException` (a `RuntimeException`):
+Every failure is a `Roamify\RoamifyException` (a `RuntimeException`; the class thrown is one of the named errors below):
 
 | Method | Value |
 |---|---|
@@ -151,6 +151,43 @@ try {
     if ($error->getErrorCode() === 'REFUND_NOT_ELIGIBLE') {
         // ...
     }
+    error_log($error->getStatus() . ' ' . $error->getMessage());
+}
+```
+
+### Named errors
+
+The exception actually thrown is a subclass of `RoamifyException` chosen by status, so you can catch one case without
+reading `getStatus()`. Each one is still a `RoamifyException` with the same methods, in the `Roamify` namespace.
+
+| Exception | When |
+|---|---|
+| `BadRequestException` | `400` |
+| `AuthenticationException` | `401`; also a `404` whose code is `API_KEY_NOT_FOUND` or whose message contains "API key not found" |
+| `PermissionDeniedException` | `403` |
+| `NotFoundException` | any other `404` |
+| `ConflictException` | `409` |
+| `UnprocessableEntityException` | `422` |
+| `RateLimitException` | `429` |
+| `InternalServerException` | `500` and above |
+| `ApiConnectionException` | no answer arrived (network error); `getStatus()` is `null` |
+| `ApiTimeoutException` | the request timed out; also an `ApiConnectionException` |
+
+Any other status throws `RoamifyException` itself.
+
+```php
+use Roamify\NotFoundException;
+use Roamify\RateLimitException;
+use Roamify\RoamifyException;
+
+try {
+    $order = $roamify->orders->get(['referenceId' => 'order-1001']);
+} catch (NotFoundException $error) {
+    // no order with this referenceId
+} catch (RateLimitException $error) {
+    $wait = $error->getHeaders()['Retry-After'][0] ?? '1';
+    // wait, then try again (or set maxRetries)
+} catch (RoamifyException $error) {
     error_log($error->getStatus() . ' ' . $error->getMessage());
 }
 ```

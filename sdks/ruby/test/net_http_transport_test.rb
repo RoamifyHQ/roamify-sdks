@@ -57,6 +57,7 @@ class NetHttpTransportTest < Minitest::Test
     assert_match(%r{\APOST /api/esim/order HTTP/1.1}, head)
     assert_match(%r{^Content-Type: application/json\r$}i, head)
     assert_equal({ "items" => [{ "packageId" => "p", "quantity" => 1 }], "referenceId" => "r" }, JSON.parse(body))
+    assert_instance_of Roamify::ConflictError, error
     assert_equal 409, error.status
     assert_equal "Duplicate referenceId", error.message
     assert_equal "yes", error.headers["x-test"]
@@ -64,14 +65,16 @@ class NetHttpTransportTest < Minitest::Test
 
   def test_connection_refused_is_a_network_error
     @server.close
-    error = assert_raises(Roamify::Error) { client.balance.get }
+    error = assert_raises(Roamify::APIConnectionError) { client.balance.get }
+    refute_kind_of Roamify::APITimeoutError, error
     assert_nil error.status
     assert_kind_of SystemCallError, error.cause
   end
 
   def test_read_timeout_is_a_network_error
     serve(200, "{}", delay: 2)
-    error = assert_raises(Roamify::Error) { client(timeout: 0.2).balance.get }
+    error = assert_raises(Roamify::APITimeoutError) { client(timeout: 0.2).balance.get }
+    assert_kind_of Roamify::APIConnectionError, error
     assert_nil error.status
     assert_kind_of Timeout::Error, error.cause
   end

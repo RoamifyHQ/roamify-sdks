@@ -9,6 +9,9 @@ First release of `@roamify/sdk`.
 - Production (default) and Development environments, `baseUrl` override, `ROAMIFY_API_KEY` default.
 - Bearer auth and `User-Agent: roamify-typescript/0.1.0` on every request.
 - One error type, `RoamifyError` (`status`, `message`, `code`, `body`, `headers`).
+- Named errors, subclasses of `RoamifyError` chosen by status: `BadRequestError`, `AuthenticationError`,
+  `PermissionDeniedError`, `NotFoundError`, `ConflictError`, `UnprocessableEntityError`, `RateLimitError`,
+  `InternalServerError`, `APIConnectionError` and `APITimeoutError`.
 - Opt-in retries (`maxRetries`): `429` on every method; network errors and `5xx` on `GET` only.
 - Per-request timeout (default 60 s) and `AbortSignal` support.
 - `Webhooks.verifySignature` for `X-Roamify-Signature`.

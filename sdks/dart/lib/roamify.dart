@@ -37,6 +37,18 @@ export 'api.dart'
         VouchersApi;
 export 'src/client.dart' show Roamify;
 export 'src/environment.dart' show RoamifyEnvironment;
-export 'src/exception.dart' show RoamifyException;
+export 'src/exception.dart'
+    show
+        RoamifyException,
+        BadRequestException,
+        AuthenticationException,
+        PermissionDeniedException,
+        NotFoundException,
+        ConflictException,
+        UnprocessableEntityException,
+        RateLimitException,
+        InternalServerException,
+        ApiConnectionException,
+        ApiTimeoutException;
 export 'src/resources.dart';
 export 'src/webhooks.dart' show Webhooks, webhookSignatureHeader;

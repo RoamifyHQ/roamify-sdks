@@ -7,7 +7,7 @@ from typing import Any, Dict, Optional, Type, TypeVar, Union
 
 import urllib3
 
-from ._errors import RoamifyError
+from ._errors import error_class_for
 from ._generated.api import (
     AffiliateApi,
     BalanceApi,
@@ -186,7 +186,10 @@ class Roamify:
         try:
             return fn(api, **params, _request_timeout=timeout if timeout is not None else self.timeout)
         except ApiException as err:  # only for answers the generated client cannot read
-            raise RoamifyError(err.reason or "Unreadable answer", status=err.status or None, body=err.body) from err
+            status = err.status or None
+            message = err.reason or "Unreadable answer"
+            error_cls = error_class_for(status, None, message)
+            raise error_cls(message, status=status, body=err.body) from err
 
 
 class _EnumValue(str):

@@ -160,6 +160,38 @@ needs a travel date, the `400` body carries a `recovery` object (`e.body["recove
 apply it with a `startDate` rather than ordering again. Invalid arguments (a missing required keyword, an unknown
 one, a missing API key) raise `ArgumentError` before any request is sent.
 
+### Named errors
+
+The error raised is a subclass of `Roamify::Error` chosen by status, so you can rescue one case without reading
+`status`. Each one is still a `Roamify::Error` with every attribute above.
+
+```ruby
+begin
+  client.vouchers.get("voucher-id")
+rescue Roamify::NotFoundError
+  # no such voucher
+rescue Roamify::RateLimitError
+  # slow down, or pass max_retries:
+rescue Roamify::APIConnectionError => e
+  # no answer arrived; e.is_a?(Roamify::APITimeoutError) when it timed out
+end
+```
+
+| Error | When |
+|---|---|
+| `Roamify::BadRequestError` | `400` |
+| `Roamify::AuthenticationError` | `401`; also a `404` whose `code` is `API_KEY_NOT_FOUND` or whose message contains "api key not found" (any case) |
+| `Roamify::PermissionDeniedError` | `403` |
+| `Roamify::NotFoundError` | any other `404` |
+| `Roamify::ConflictError` | `409` |
+| `Roamify::UnprocessableEntityError` | `422` |
+| `Roamify::RateLimitError` | `429` |
+| `Roamify::InternalServerError` | `500` and above |
+| `Roamify::APIConnectionError` | no answer arrived (network error); `status` is nil |
+| `Roamify::APITimeoutError` | the request timed out; a subclass of `Roamify::APIConnectionError` |
+
+Any other status raises `Roamify::Error` itself.
+
 ## Retries
 
 Retries are off by default (`max_retries: 0`: one attempt). With `max_retries: n`, a failed attempt is sent again up

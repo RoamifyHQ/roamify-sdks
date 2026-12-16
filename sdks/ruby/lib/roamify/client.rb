@@ -124,7 +124,7 @@ module Roamify
       @transport.call(http_request)
     rescue StandardError => e
       # Raised inside the rescue, so the Roamify::Error's #cause is the original exception.
-      raise Error.new("#{e.class}: #{e.message}", status: nil)
+      raise Error.class_for_exception(e).new("#{e.class}: #{e.message}", status: nil)
     end
 
     def normalize_headers(headers)
@@ -175,7 +175,8 @@ module Roamify
       end
       message ||= answer.reason unless answer.reason.nil? || answer.reason.to_s.empty?
       message ||= REASONS.fetch(answer.status, "HTTP #{answer.status}")
-      Error.new(message, status: answer.status, code: code, body: body, headers: normalize_headers(answer.headers))
+      Error.class_for(answer.status, code: code, message: message)
+           .new(message, status: answer.status, code: code, body: body, headers: normalize_headers(answer.headers))
     end
   end
 end

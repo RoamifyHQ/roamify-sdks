@@ -166,6 +166,38 @@ needs a travel date, the `400` body carries a `recovery` object (`apiErr.Body.(m
 was created, so apply it with a `startDate` rather than ordering again. For a network error, `apiErr.Err` (and
 `errors.Unwrap`) is the original error.
 
+### Named errors
+
+To handle one case without reading `Status`, test the error with `errors.Is` and a named error:
+
+```go
+_, err := client.Vouchers.Get(ctx, voucherID)
+switch {
+case errors.Is(err, roamify.ErrNotFound):
+	// no such voucher
+case errors.Is(err, roamify.ErrRateLimit):
+	// slow down, or turn on WithMaxRetries
+case errors.Is(err, roamify.ErrConnection):
+	// no answer arrived; errors.Is(err, roamify.ErrTimeout) when it timed out
+}
+```
+
+| Named error | When |
+|---|---|
+| `ErrBadRequest` | `400` |
+| `ErrAuthentication` | `401`; also a `404` whose code is `API_KEY_NOT_FOUND` or whose message contains "api key not found" (any case) |
+| `ErrPermissionDenied` | `403` |
+| `ErrNotFound` | any other `404` |
+| `ErrConflict` | `409` |
+| `ErrUnprocessableEntity` | `422` |
+| `ErrRateLimit` | `429` |
+| `ErrInternalServer` | `500` and above |
+| `ErrConnection` | no answer arrived (network error, timeout, cancelled context); `Status` is 0 |
+| `ErrTimeout` | the request timed out; also matches `ErrConnection` |
+
+Any other status matches none of them. The error is still a `*roamify.Error` with every field above, so
+`errors.As` keeps working.
+
 ## Retries
 
 Retries are off by default (`WithMaxRetries(0)`: one attempt). With `WithMaxRetries(n)`, a failed attempt is sent

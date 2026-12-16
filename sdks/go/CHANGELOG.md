@@ -12,6 +12,9 @@ First release.
 - All 42 operations of the partner API as resource methods: `Health`, `Esims`, `Orders`, `Balance`, `Vouchers`,
   `Refunds`, `Insurance`, `Rates`, `Affiliate`. Answers are the generated models.
 - `*roamify.Error` for every failure (status, message, code, body, headers, cause).
+- Named errors for `errors.Is`: `ErrBadRequest`, `ErrAuthentication` (401, and the 404 "API key not found"),
+  `ErrPermissionDenied`, `ErrNotFound`, `ErrConflict`, `ErrUnprocessableEntity`, `ErrRateLimit`, `ErrInternalServer`,
+  `ErrConnection` and `ErrTimeout` (which also matches `ErrConnection`); the error stays a `*roamify.Error`.
 - Opt-in retries: 429 for every method; network errors and 500/502/503/504 for GET only; backoff from 500 ms with
   full jitter, `Retry-After` honoured, both capped at 30 s.
 - `roamify.Webhooks.VerifySignature` for the `X-Roamify-Signature` header.

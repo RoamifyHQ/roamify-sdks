@@ -101,11 +101,13 @@ class RoamifyHttp {
           await sleep(backoff(attempt));
           continue;
         }
-        throw RoamifyException(
-          error is TimeoutException
+        final timedOut = error is TimeoutException;
+        throw roamifyExceptionFor(
+          timedOut
               ? 'Request to $method $path timed out after ${limit.inMilliseconds / 1000} s.'
               : 'Request to $method $path failed: $error',
           cause: error,
+          timedOut: timedOut,
         );
       }
 
@@ -153,7 +155,7 @@ class RoamifyHttp {
       return value;
     } on Object catch (error) {
       if (error is! FormatException && error is! TypeError && error is! ArgumentError) rethrow;
-      throw RoamifyException(
+      throw roamifyExceptionFor(
         'Could not decode the answer to $method $path: $error',
         status: response.statusCode,
         body: _parseBody(text),
@@ -163,7 +165,7 @@ class RoamifyHttp {
     }
   }
 
-  /// Builds the [RoamifyException] of a non-2xx answer.
+  /// Builds the [RoamifyException] (the named subclass for its status) of a non-2xx answer.
   static RoamifyException errorFromResponse(http.Response response) {
     final body = _parseBody(_text(response));
     String? message;
@@ -176,7 +178,7 @@ class RoamifyHttp {
       final reason = response.reasonPhrase;
       message = reason == null || reason.isEmpty ? 'HTTP ${response.statusCode}' : reason;
     }
-    return RoamifyException(message, status: response.statusCode, code: code, body: body, headers: response.headers);
+    return roamifyExceptionFor(message, status: response.statusCode, code: code, body: body, headers: response.headers);
   }
 
   // The API sends UTF-8 JSON; package:http would fall back to Latin-1 without a charset.

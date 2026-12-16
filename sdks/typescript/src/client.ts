@@ -85,8 +85,8 @@ import type {
   VoucherResponse,
   VouchersResponse,
 } from './generated/models/index.js';
-import { RoamifyError } from './errors.js';
-import { send } from './transport.js';
+import { APIConnectionError, APITimeoutError, RoamifyError } from './errors.js';
+import { send, TimeoutError } from './transport.js';
 import { VERSION } from './version.js';
 
 /** The two Roamify environments. An access token works only in the environment that issued it. */
@@ -214,7 +214,8 @@ export class Roamify {
       if (err instanceof FetchError) {
         const cause = err.cause;
         const reason = cause instanceof Error ? cause.message : String(cause);
-        throw new RoamifyError(`Network error: ${reason}`, { status: null, cause });
+        const ErrorClass = cause instanceof TimeoutError ? APITimeoutError : APIConnectionError;
+        throw new ErrorClass(`Network error: ${reason}`, { status: null, cause });
       }
       throw err;
     }

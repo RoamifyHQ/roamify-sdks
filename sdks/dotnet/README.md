@@ -151,6 +151,45 @@ The API answers errors in three forms: `{message, status: "failed"}`, `{message,
 and `{error}` for validation errors and unexpected 500s. An unknown access token answers `404` ("API key not found").
 When an instant order needs a travel date, its `400` carries a `recovery` object in `Body`.
 
+The exception actually thrown is a subclass of `RoamifyException` chosen by status, so you can catch one case without
+reading `Status`. Each one still has every property above.
+
+| Exception | When |
+|---|---|
+| `BadRequestException` | `400` |
+| `AuthenticationException` | `401`; also a `404` whose `code` is `API_KEY_NOT_FOUND` or whose message says "API key not found" |
+| `PermissionDeniedException` | `403` |
+| `NotFoundException` | any other `404` |
+| `ConflictException` | `409` |
+| `UnprocessableEntityException` | `422` |
+| `RateLimitException` | `429` |
+| `InternalServerException` | `500` and above |
+| `ApiConnectionException` | no answer arrived (network error); `Status` is null |
+| `ApiTimeoutException` | the request timed out; a subclass of `ApiConnectionException` |
+
+Any other status throws `RoamifyException` itself. Cancelling through your own `CancellationToken` still throws
+`OperationCanceledException`.
+
+```csharp
+try
+{
+    var order = await roamify.Orders.GetAsync(new OrdersGetQuery { ReferenceId = "my-ref-1" });
+}
+catch (NotFoundException)
+{
+    // no order with that referenceId yet: safe to place it
+}
+catch (RateLimitException e)
+{
+    // too many requests; e.Headers may carry Retry-After (or set MaxRetries to retry automatically)
+    Console.WriteLine($"Rate limited: {e.Message}");
+}
+catch (ApiTimeoutException)
+{
+    // no answer in time; the request may still have reached the API
+}
+```
+
 ```csharp
 try
 {
