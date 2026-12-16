@@ -13,10 +13,10 @@ scripts/release.sh 0.2.0
 2. It shows how many files changed and asks. On yes it commits `Release 0.2.0` and pushes it to
    `main`. That push needs someone who may bypass the `main` ruleset (an admin), as for any direct
    push to `main`.
-3. It starts the **Release** workflow (`.github/workflows/release.yml`) and follows it to the end.
-   The workflow runs every SDK's CI workflow on that commit, and only when all of them pass does it
-   put each SDK on its registry and tag the commit `sdks/<sdk>/v0.2.0`. The run's summary lists every
-   package with a link.
+3. It starts the **Release** workflow (`.github/workflows/release.yml`) for exactly that commit and
+   follows it to the end. The workflow runs every SDK's CI workflow on the commit. Only when all of
+   them pass does it tag the commit `release/v0.2.0`, put each SDK on its registry and tag the commit
+   `sdks/<sdk>/v0.2.0` for it. The run's summary lists every package with a link.
 4. npm only stages the TypeScript SDK. A maintainer approves it under Staged Packages on npmjs.com,
    with two-factor, and only then is it on npm. While it waits, the script ends with this reminder.
 
@@ -37,14 +37,21 @@ If a test fails, nothing is published. Fix `main` and run the same command again
 If a registry fails (an outage, an expired token), fix the cause and run the same command again.
 `main` already carries the version, so the command only starts the workflow, which asks each
 registry whether it already has the version and publishes only the missing packages. Every SDK of a
-version is built from the same commit: once one SDK is tagged, the others are built from the tagged
-commit. So when the fix needs a code change, release the next version (`0.2.1`) instead. For a
+version is built from the same commit: the tag `release/v0.2.0`, set before anything is published,
+names it, and every later run of the version releases that commit, whatever has reached `main`
+since. So when the fix needs a code change, release the next version (`0.2.1`) instead. For a
 passing hiccup, "Re-run failed jobs" on the run works too.
 
 npm shows a staged version only after its approval, so the workflow takes the tag
 `sdks/typescript/v0.2.0` without the version on npm to mean "staged, waiting for approval" and does
 not stage it again. If that staged version is gone without being approved, delete the tag and run the
-command again to stage it anew.
+command again to stage it anew. The workflow cannot ask npm what is staged (the short-lived token of
+trusted publishing may not list it). So if a run staged the version but stopped before it pushed the
+tag, the next run fails at npm, which refuses a version that is staged already: approve the staged
+version on npmjs.com, then run the command again.
+
+A `v0.2.0` tag in RoamifyHQ/roamify-php counts as published only when it holds `sdks/php` of the
+release commit; any other content stops the PHP job.
 
 The workflow can also be started by hand from the Actions tab (Release > Run workflow, with the
 version) once `main` carries that version.

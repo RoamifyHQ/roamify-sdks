@@ -7,14 +7,16 @@
 # 1. Sets 0.2.0 everywhere the version appears (scripts/version.py set) and turns each SDK's
 #    "## Unreleased" CHANGELOG heading into "## 0.2.0 (<date>)".
 # 2. Commits "Release 0.2.0" and pushes it to main.
-# 3. Starts the Release workflow (.github/workflows/release.yml) and follows it. The workflow tests
-#    every SDK on that commit, then puts each one on its registry and tags it sdks/<sdk>/v0.2.0.
+# 3. Starts the Release workflow (.github/workflows/release.yml) for exactly that commit and follows
+#    it. The workflow tests every SDK on the commit, then puts each one on its registry and tags it
+#    sdks/<sdk>/v0.2.0.
 # 4. npm only stages the TypeScript SDK. It goes live once a maintainer approves it under Staged
 #    Packages on npmjs.com (two-factor); the script ends with that reminder while it is pending.
 #
 # If a release stops half way (a registry was down, a token expired), fix the cause and run the same
 # command again: main already carries the version, so it only starts the workflow again, which skips
-# every package its registry already has.
+# every package its registry already has and releases the commit of the first run (the workflow tags
+# it release/v0.2.0 before it publishes anything).
 #
 # Needs git, python3 and the GitHub CLI, logged in (gh auth login) as someone who may push to main.
 set -euo pipefail
@@ -40,6 +42,7 @@ gh auth status >/dev/null 2>&1 || die "log in to GitHub first: gh auth login"
 git fetch --quiet origin main
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || die "main is not the same as origin/main: pull (or push) first"
 
+fields=(--field version="$version")
 current=$(python3 scripts/version.py show)
 if [ "$current" = "$version" ]; then
   echo "main already carries $version: starting the Release workflow again (it skips what is already published)."
@@ -65,11 +68,13 @@ else
   git push --quiet origin HEAD:main \
     || die "the push failed, so \"Release $version\" is only on this machine: pull --rebase, push, then run this again"
   echo "Pushed \"Release $version\" ($(git rev-parse --short HEAD)) to main."
+  # Release this commit, also when another one reaches main before the workflow starts.
+  fields+=(--field commit="$(git rev-parse HEAD)")
 fi
 
 runs='[.[].databaseId]'
 before=$(gh run list --workflow release.yml --limit 20 --json databaseId --jq "$runs")
-gh workflow run release.yml --ref main --field version="$version"
+gh workflow run release.yml --ref main "${fields[@]}"
 run=
 for _ in $(seq 30); do
   sleep 2

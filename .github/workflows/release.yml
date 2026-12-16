@@ -3,6 +3,8 @@
 #
 #   prepare   checks the version and picks the commit to release
 #   test-*    run each SDK's CI workflow on that commit; nothing is published unless all of them pass
+#   anchor    tags that commit release/v<version>, so that a later run of the version releases the
+#             same commit, whatever has reached main since and wherever the first run stopped
 #   publish   puts each SDK on its registry and tags the commit sdks/<sdk>/v<version>. npm only stages
 #             the TypeScript SDK: it goes live once a maintainer approves it on npmjs.com.
 #
@@ -20,6 +22,10 @@ on:
       version:
         description: Version, such as 0.2.0. main must carry it already (scripts/release.sh does that).
         required: true
+        type: string
+      commit:
+        description: Full SHA of the commit on main to release. Empty means the newest (scripts/release.sh passes its release commit).
+        required: false
         type: string
 
 permissions:
@@ -42,6 +48,7 @@ jobs:
         id: pick
         env:
           VERSION: ${{ inputs.version }}
+          COMMIT: ${{ inputs.commit }}
         run: |
           if [ "$GITHUB_REF" != refs/heads/main ]; then
             echo "::error::Run the release from main."
@@ -51,23 +58,33 @@ jobs:
             echo "::error::'$VERSION' is not a version such as 0.2.0."
             exit 1
           fi
-          # When some SDKs are tagged already, this run finishes that release, on the commit the tags
-          # point at, so that every SDK of one version is built from the same code. Only the tags of
-          # the SDKs in the publish matrix count.
-          sha=$GITHUB_SHA
-          tags=$(for sdk in typescript python go php java dotnet dart ruby; do git tag --list "sdks/$sdk/v$VERSION"; done)
+          if [ -n "$COMMIT" ] && ! [[ $COMMIT =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::'$COMMIT' is not a full commit SHA."
+            exit 1
+          fi
+          # When the version is tagged already (release/v<version> from the anchor job, or an SDK's
+          # own tag), this run finishes that release, on the commit the tags point at, so that every
+          # SDK of one version is built from the same code. Only the tags of the SDKs in the publish
+          # matrix count.
+          sha=${COMMIT:-$GITHUB_SHA}
+          tags=$(git tag --list "release/v$VERSION"; for sdk in typescript python go php java dotnet dart ruby; do git tag --list "sdks/$sdk/v$VERSION"; done)
           if [ -n "$tags" ]; then
             commits=$(for tag in $tags; do git rev-list -n 1 "$tag"; done | sort -u)
             if [ "$(wc -l <<< "$commits")" -ne 1 ]; then
               echo "::error::The tags of $VERSION point at different commits: $(xargs <<< "$tags")"
               exit 1
             fi
+            if [ -n "$COMMIT" ] && [ "$commits" != "$COMMIT" ]; then
+              echo "::error::$VERSION is tagged on $commits already, not on $COMMIT: $(xargs <<< "$tags")"
+              exit 1
+            fi
             sha=$commits
             echo "Finishing $VERSION on $sha, where these tags are already: $(xargs <<< "$tags")"
           fi
-          # Only reviewed code is released: a tag pushed onto a commit off main must not choose it.
+          # Only reviewed code is released: neither a tag pushed onto a commit off main nor the
+          # commit input may choose anything else.
           if ! git merge-base --is-ancestor "$sha" "$GITHUB_SHA"; then
-            echo "::error::The tags of $VERSION point at $sha, which is not on main. Only commits on main are released."
+            echo "::error::$sha is not on main. Only commits on main are released."
             exit 1
           fi
           git checkout --quiet "$sha"
@@ -120,9 +137,36 @@ jobs:
     with:
       ref: ${{ needs.prepare.outputs.sha }}
 
+  # From here on the version belongs to this commit. A publish job can stop between its registry
+  # and its own tag, and main can move on; a later run still finds the commit under this tag.
+  anchor:
+    needs: [prepare, test-typescript, test-python, test-go, test-php, test-java, test-dotnet, test-dart, test-ruby]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # push the tag
+    env:
+      SHA: ${{ needs.prepare.outputs.sha }}
+      TAG: release/v${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          fetch-depth: 0
+      - name: Tag the commit
+        run: |
+          if have=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}"); then
+            if [ "$have" != "$SHA" ]; then
+              echo "::error::$TAG points at $have, not at $SHA."
+              exit 1
+            fi
+            echo "$TAG is there already."
+          else
+            git push origin "$SHA:refs/tags/$TAG"
+          fi
+
   publish:
     name: publish ${{ matrix.sdk }}
-    needs: [prepare, test-typescript, test-python, test-go, test-php, test-java, test-dotnet, test-dart, test-ruby]
+    needs: [prepare, anchor]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment: release
@@ -174,6 +218,15 @@ jobs:
             rc=0
             git ls-remote --exit-code --tags "$url" "refs/tags/v$VERSION" > /dev/null || rc=$?
             case $rc in 0) code=200 ;; 2) code=404 ;; *) code="git exit $rc" ;; esac
+            # A tag that is there must hold this commit's sdks/php, or Packagist would serve other
+            # code than the other registries.
+            if [ "$code" = 200 ]; then
+              git fetch --quiet --no-tags "$url" "refs/tags/v$VERSION"
+              if [ "$(git rev-parse 'FETCH_HEAD^{tree}')" != "$(git rev-parse "$SHA:sdks/php")" ]; then
+                echo "::error::v$VERSION in RoamifyHQ/roamify-php does not hold sdks/php of $SHA."
+                exit 1
+              fi
+            fi
           else
             code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 "$url")
           fi
@@ -182,8 +235,9 @@ jobs:
             404) action=publish ;;
             *) echo "::error::Could not tell whether $VERSION is published: $code from $url"; exit 1 ;;
           esac
-          # npm shows a staged version only once it is approved. The tag is pushed right after the
-          # staging, so a tag without the version on npm means an earlier run staged it.
+          # npm shows a staged version only once it is approved, and the short-lived token of trusted
+          # publishing may not list staged versions. The tag is pushed right after the staging, so a
+          # tag without the version on npm means an earlier run staged it.
           if [ $action = publish ] && [ "$SDK" = typescript ] && git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
             action=staged
           fi
@@ -208,7 +262,10 @@ jobs:
           npm install -g npm@latest
           npm ci
           npm run build
-          npm stage publish --provenance --access public
+          if ! npm stage publish --provenance --access public; then
+            echo "::error::npm did not stage $VERSION. If it says that the version exists already, an earlier run staged it and stopped before it could push $TAG: approve the version under Staged Packages on npmjs.com, then run the release again."
+            exit 1
+          fi
 
       # ---- Python: PyPI (trusted publishing, no token) ---------------------
       - if: matrix.sdk == 'python' && steps.plan.outputs.action == 'publish'
@@ -308,7 +365,13 @@ jobs:
             fi
             echo "$TAG is there already."
           else
-            git push origin "$SHA:refs/tags/$TAG"
+            # The registry has the version by now, so try hard to record it.
+            for attempt in 1 2 3; do
+              if git push origin "$SHA:refs/tags/$TAG"; then exit 0; fi
+              sleep 10
+            done
+            echo "::error::Could not push $TAG."
+            exit 1
           fi
 
       # ---- Go: ask the module proxy to fetch the tag, so pkg.go.dev shows it now --
