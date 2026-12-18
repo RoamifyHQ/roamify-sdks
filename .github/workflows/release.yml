@@ -331,8 +331,24 @@ jobs:
           server-password: MAVEN_CENTRAL_PASSWORD
           gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
           gpg-passphrase: MAVEN_GPG_PASSPHRASE
+      # Publish with a fixed Maven, not with the one of the runner image, which changes under us:
+      # with Maven 3.10 the central-publishing plugin (0.8.0) puts a maven-metadata-local.xml into
+      # the bundle, and Central rejects it ("content that does NOT have a .pom file").
       - if: matrix.sdk == 'java' && steps.plan.outputs.action == 'publish'
-        run: mvn -B -P release -DskipTests deploy
+        name: Install Maven 3.9.16
+        working-directory: .
+        env:
+          MAVEN: apache-maven-3.9.16
+          SHA512: 831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/maven.tar.gz" "https://repo1.maven.org/maven2/org/apache/maven/apache-maven/${MAVEN#apache-maven-}/$MAVEN-bin.tar.gz"
+          echo "$SHA512  $RUNNER_TEMP/maven.tar.gz" | sha512sum -c -
+          tar -xzf "$RUNNER_TEMP/maven.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/$MAVEN/bin" >> "$GITHUB_PATH"
+      - if: matrix.sdk == 'java' && steps.plan.outputs.action == 'publish'
+        run: |
+          mvn -v
+          mvn -B -P release -DskipTests deploy
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
