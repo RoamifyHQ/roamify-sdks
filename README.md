@@ -1,23 +1,45 @@
-# Roamify SDKs
+<p align="center">
+  <img alt="Roamify" src="brand/readme-lockup-light.svg#gh-light-mode-only" width="280" />
+  <img alt="Roamify" src="brand/readme-lockup-dark.svg#gh-dark-mode-only" width="280" />
+</p>
+
+<h1 align="center">Roamify SDKs</h1>
+
+<p align="center">
+  Official client libraries for the Roamify Partner API<br />
+  eSIM catalog · orders · usage · vouchers · refunds · travel insurance · rates · affiliates
+</p>
+
+<p align="center">
+  <a href="https://docs.getroamify.com">Docs</a>
+  ·
+  <a href="https://docs.getroamify.com/sdks/overview/">SDK guides</a>
+  ·
+  <a href="https://partner.getroamify.com">Partner Portal</a>
+  ·
+  <a href="https://www.getroamify.com">Website</a>
+  ·
+  <a href="https://github.com/RoamifyHQ">GitHub</a>
+</p>
 
 Official client libraries for the [Roamify partner API](https://docs.getroamify.com): eSIM catalog and
 orders, eSIM profiles and usage, balance, vouchers, refunds, travel insurance, exchange rates and affiliate
 packages. Every SDK covers the same 42 operations with the same names, and switches between the
 Development and Production environments with one setting.
 
-| Language | Package | Folder |
-|---|---|---|
-| TypeScript and JavaScript | `@roamify/sdk` | [sdks/typescript](sdks/typescript) |
-| Python | `roamify` | [sdks/python](sdks/python) |
-| Go | `github.com/RoamifyHQ/roamify-sdks/sdks/go` | [sdks/go](sdks/go) |
-| PHP | `roamify/sdk` | [sdks/php](sdks/php) |
-| Java | `com.getroamify:roamify-sdk` | [sdks/java](sdks/java) |
-| .NET | `Roamify` | [sdks/dotnet](sdks/dotnet) |
-| Dart | `roamify` | [sdks/dart](sdks/dart) |
-| Ruby | `roamify` | [sdks/ruby](sdks/ruby) |
+| Language | Package | Registry | Folder |
+|---|---|---|---|
+| TypeScript and JavaScript | `@roamify/sdk` | [npm](https://www.npmjs.com/package/@roamify/sdk) | [sdks/typescript](sdks/typescript) |
+| Python | `roamify` | [PyPI](https://pypi.org/project/roamify/) | [sdks/python](sdks/python) |
+| Go | `github.com/RoamifyHQ/roamify-sdks/sdks/go` | [pkg.go.dev](https://pkg.go.dev/github.com/RoamifyHQ/roamify-sdks/sdks/go) | [sdks/go](sdks/go) |
+| PHP | `roamify/sdk` | [Packagist](https://packagist.org/packages/roamify/sdk) | [sdks/php](sdks/php) |
+| Java | `com.getroamify:roamify-sdk` | [Maven Central](https://central.sonatype.com/artifact/com.getroamify/roamify-sdk) | [sdks/java](sdks/java) |
+| .NET | `Roamify` | [NuGet](https://www.nuget.org/packages/Roamify/) | [sdks/dotnet](sdks/dotnet) |
+| Dart | `roamify` | [pub.dev](https://pub.dev/packages/roamify) | [sdks/dart](sdks/dart) |
+| Ruby | `roamify` | [RubyGems](https://rubygems.org/gems/roamify) | [sdks/ruby](sdks/ruby) |
 
-Version `0.2.0`. Until a package is on its registry, each SDK's README shows how to install it from
-this repository. [PUBLISHING.md](PUBLISHING.md) covers releases.
+Version `0.2.0`. Each SDK's README shows how to install it from its registry.
+[PUBLISHING.md](PUBLISHING.md) covers releases.
 
 ## Environments
 

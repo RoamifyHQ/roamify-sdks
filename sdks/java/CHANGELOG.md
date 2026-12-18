@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Install from Maven Central (`com.getroamify:roamify-sdk`) with Maven or Gradle.
+
 ## 0.2.0 (2026-12-16)
 
 No changes in this SDK; released to keep every SDK on the same version.
