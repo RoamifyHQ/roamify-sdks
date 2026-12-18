@@ -168,24 +168,28 @@ jobs:
         run: |
           tags="release/v$VERSION"
           for sdk in $SDKS; do tags="$tags sdks/$sdk/v$VERSION"; done
-          missing=()
-          for tag in $tags; do
-            if have=$(git rev-parse -q --verify "refs/tags/$tag^{commit}"); then
-              if [ "$have" != "$SHA" ]; then
-                echo "::error::$tag points at $have, not at $SHA."
-                exit 1
+          find_missing() { # the tags still to push; stops when one is on another commit
+            missing=()
+            for tag in $tags; do
+              if have=$(git rev-parse -q --verify "refs/tags/$tag^{commit}"); then
+                if [ "$have" != "$SHA" ]; then
+                  echo "::error::$tag points at $have, not at $SHA."
+                  exit 1
+                fi
+              else
+                missing+=("$SHA:refs/tags/$tag")
               fi
-            else
-              missing+=("$SHA:refs/tags/$tag")
-            fi
-          done
-          if [ ${#missing[@]} = 0 ]; then
-            echo "Every tag of $VERSION is on $SHA already."
-            exit 0
-          fi
+            done
+          }
           log=$RUNNER_TEMP/push.log
           refused='workflows. permission' # GitHub's answer when the workflow files differ from main's
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4; do
+            find_missing
+            if [ ${#missing[@]} = 0 ]; then
+              echo "Every tag of $VERSION is on $SHA already."
+              exit 0
+            fi
+            if [ $attempt = 4 ]; then break; fi
             if git push --atomic origin "${missing[@]}" > "$log" 2>&1; then
               cat "$log"
               exit 0
@@ -193,6 +197,9 @@ jobs:
             cat "$log"
             if grep -q "$refused" "$log"; then break; fi # trying again cannot help
             sleep 10
+            # The push may have arrived although its answer did not, and then GitHub would refuse the
+            # same tags as existing. So look at the tags GitHub has now before the next try.
+            git fetch --quiet --force --tags origin || true
           done
           if grep -q "$refused" "$log"; then
             echo "::error::GitHub refused the tags of $VERSION, because the workflow files of $SHA are not the ones on main now. Nothing is published yet. The run's summary says what to do."
