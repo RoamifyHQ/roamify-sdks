@@ -69,6 +69,7 @@ PLACES = [
      'public static final String VERSION = "{v}";', 1),
     ("sdks/java/src/test/java/com/getroamify/sdk/ClientTest.java", '"roamify-java/{v}"', 2),
     ("sdks/java/README.md", "<version>{v}</version>", 1),
+    ("sdks/java/README.md", 'implementation("com.getroamify:roamify-sdk:{v}")', 1),
     ("sdks/java/README.md", "roamify-java/{v}`", 1),
     # .NET
     ("sdks/dotnet/src/Roamify/Roamify.csproj", "<Version>{v}</Version>", 1),

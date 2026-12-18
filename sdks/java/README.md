@@ -2,16 +2,11 @@
 
 Official Java client for the Roamify partner API: eSIMs, orders, vouchers, refunds, insurance, exchange rates and
 affiliate packages. Maven `com.getroamify:roamify-sdk`, package `com.getroamify.sdk`, Java 11+, `java.net.http` and
-Jackson.
-
-> **Not yet published.** The artifact is not on Maven Central yet. Until it is, build it from this repository and
-> install it into your local Maven repository (below).
+Jackson. Published on [Maven Central](https://central.sonatype.com/artifact/com.getroamify/roamify-sdk).
 
 ## Install
 
-```bash
-cd sdks/java && mvn -q install -DskipTests
-```
+Maven:
 
 ```xml
 <dependency>
@@ -19,6 +14,12 @@ cd sdks/java && mvn -q install -DskipTests
   <artifactId>roamify-sdk</artifactId>
   <version>0.2.0</version>
 </dependency>
+```
+
+Gradle:
+
+```kotlin
+implementation("com.getroamify:roamify-sdk:0.2.0")
 ```
 
 ## Environments
