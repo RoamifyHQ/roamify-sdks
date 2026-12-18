@@ -3,14 +3,20 @@
 #
 #   prepare   checks the version and picks the commit to release
 #   test-*    run each SDK's CI workflow on that commit; nothing is published unless all of them pass
-#   anchor    tags that commit release/v<version>, so that a later run of the version releases the
-#             same commit, whatever has reached main since and wherever the first run stopped
-#   publish   puts each SDK on its registry and tags the commit sdks/<sdk>/v<version>. npm only stages
-#             the TypeScript SDK: it goes live once a maintainer approves it on npmjs.com.
+#   anchor    tags that commit release/v<version> and sdks/<sdk>/v<version> for every SDK, in one push.
+#             A later run of the version releases the same commit, whatever has reached main since
+#             and wherever the first run stopped. For Go the tag is the release.
+#   publish   puts each SDK on its registry. npm only stages the TypeScript SDK: it goes live once a
+#             maintainer approves it on npmjs.com.
 #
-# Each publish job first asks its registry whether it already has the version, and then only makes
-# sure of the tag. Running the workflow again with the same version therefore finishes a release
+# Each publish job first asks its registry whether it already has the version, and publishes only
+# when it does not. Running the workflow again with the same version therefore finishes a release
 # that stopped half way. Registry setup (once per registry): PUBLISHING.md.
+#
+# Every tag is pushed by the anchor job, and none later, for this reason: GitHub lets a workflow tag
+# a commit only while the workflow files of that commit are the ones on main. That holds when the
+# release starts (scripts/release.sh has just pushed the commit to main), but no longer when a later
+# run finishes the version after a workflow file has changed on main.
 #
 # Keep the publishing in this file and in the `release` environment: the trusted publishers on npm,
 # PyPI, RubyGems and NuGet name both.
@@ -34,6 +40,10 @@ permissions:
 concurrency:
   group: release
   cancel-in-progress: false
+
+env:
+  # The SDKs of the publish matrix (keep the two lists the same).
+  SDKS: typescript python go php java dotnet dart ruby
 
 jobs:
   prepare:
@@ -62,12 +72,12 @@ jobs:
             echo "::error::'$COMMIT' is not a full commit SHA."
             exit 1
           fi
-          # When the version is tagged already (release/v<version> from the anchor job, or an SDK's
-          # own tag), this run finishes that release, on the commit the tags point at, so that every
-          # SDK of one version is built from the same code. Only the tags of the SDKs in the publish
-          # matrix count.
+          # When the version is tagged already (the anchor job of an earlier run sets release/v<version>
+          # and every SDK's own tag), this run finishes that release, on the commit the tags point at,
+          # so that every SDK of one version is built from the same code. Only the tags of the SDKs
+          # in the publish matrix count.
           sha=${COMMIT:-$GITHUB_SHA}
-          tags=$(git tag --list "release/v$VERSION"; for sdk in typescript python go php java dotnet dart ruby; do git tag --list "sdks/$sdk/v$VERSION"; done)
+          tags=$(git tag --list "release/v$VERSION"; for sdk in $SDKS; do git tag --list "sdks/$sdk/v$VERSION"; done)
           if [ -n "$tags" ]; then
             commits=$(for tag in $tags; do git rev-list -n 1 "$tag"; done | sort -u)
             if [ "$(wc -l <<< "$commits")" -ne 1 ]; then
@@ -137,16 +147,18 @@ jobs:
     with:
       ref: ${{ needs.prepare.outputs.sha }}
 
-  # From here on the version belongs to this commit. A publish job can stop between its registry
-  # and its own tag, and main can move on; a later run still finds the commit under this tag.
+  # From here on the version belongs to this commit. Every tag of the version is pushed here, in one
+  # push that sets all of them or none, before anything is published. A publish job can stop half
+  # way and main can move on: a later run still finds the commit under these tags, and has no tag
+  # left to push (the top of this file says why that matters).
   anchor:
     needs: [prepare, test-typescript, test-python, test-go, test-php, test-java, test-dotnet, test-dart, test-ruby]
     runs-on: ubuntu-24.04
     permissions:
-      contents: write # push the tag
+      contents: write # push the tags
     env:
       SHA: ${{ needs.prepare.outputs.sha }}
-      TAG: release/v${{ inputs.version }}
+      VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -154,20 +166,47 @@ jobs:
           fetch-depth: 0
       - name: Tag the commit
         run: |
-          if have=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}"); then
-            if [ "$have" != "$SHA" ]; then
-              echo "::error::$TAG points at $have, not at $SHA."
-              exit 1
+          tags="release/v$VERSION"
+          for sdk in $SDKS; do tags="$tags sdks/$sdk/v$VERSION"; done
+          missing=()
+          for tag in $tags; do
+            if have=$(git rev-parse -q --verify "refs/tags/$tag^{commit}"); then
+              if [ "$have" != "$SHA" ]; then
+                echo "::error::$tag points at $have, not at $SHA."
+                exit 1
+              fi
+            else
+              missing+=("$SHA:refs/tags/$tag")
             fi
-            echo "$TAG is there already."
-          else
-            for attempt in 1 2 3; do
-              if git push origin "$SHA:refs/tags/$TAG"; then exit 0; fi
-              sleep 10
-            done
-            echo "::error::Could not push $TAG. Nothing is published yet."
-            exit 1
+          done
+          if [ ${#missing[@]} = 0 ]; then
+            echo "Every tag of $VERSION is on $SHA already."
+            exit 0
           fi
+          log=$RUNNER_TEMP/push.log
+          refused='workflows. permission' # GitHub's answer when the workflow files differ from main's
+          for attempt in 1 2 3; do
+            if git push --atomic origin "${missing[@]}" > "$log" 2>&1; then
+              cat "$log"
+              exit 0
+            fi
+            cat "$log"
+            if grep -q "$refused" "$log"; then break; fi # trying again cannot help
+            sleep 10
+          done
+          if grep -q "$refused" "$log"; then
+            echo "::error::GitHub refused the tags of $VERSION, because the workflow files of $SHA are not the ones on main now. Nothing is published yet. The run's summary says what to do."
+            {
+              echo "**Not released.** GitHub lets a workflow tag a commit only while the workflow files of that commit are the ones on \`main\`, and they have changed since \`$SHA\`. Nothing is published yet. Either release the next version, or an admin pushes the tags by hand and runs the release of $VERSION again:"
+              echo
+              echo '```bash'
+              echo "git fetch origin && git push --atomic origin ${missing[*]}"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::Could not push the tags of $VERSION. Nothing is published yet."
+          fi
+          exit 1
 
   publish:
     name: publish ${{ matrix.sdk }}
@@ -176,9 +215,10 @@ jobs:
     timeout-minutes: 60
     environment: release
     permissions:
-      contents: write # push the release tags
+      contents: read
       id-token: write # trusted publishing (npm, PyPI, RubyGems, NuGet) and npm provenance
       actions: write # start release-dart.yml
+      statuses: write # record that npm has staged the version
     strategy:
       fail-fast: false
       matrix:
@@ -190,21 +230,22 @@ jobs:
       SDK: ${{ matrix.sdk }}
       VERSION: ${{ inputs.version }}
       SHA: ${{ needs.prepare.outputs.sha }}
-      TAG: sdks/${{ matrix.sdk }}/v${{ inputs.version }}
+      TAG: sdks/${{ matrix.sdk }}/v${{ inputs.version }} # the anchor job pushed it
+      STAGED: release/npm-staged # the commit status that says npm has staged the version
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.prepare.outputs.sha }}
           fetch-depth: 0
 
-      # action=publish: put it on the registry, then tag it. action=done: the registry has this version
-      # already, so only make sure of the tag. action=staged (npm only): an earlier run staged this
-      # version, and it waits for approval; only make sure of the tag. action=skip: the registry is
-      # not set up yet.
+      # action=publish: put it on the registry. action=done: the registry has this version already.
+      # action=staged (npm only): an earlier run staged this version, and it waits for approval.
+      # action=skip: the registry is not set up yet.
       - name: Ask the registry
         id: plan
         env:
           MAVEN_SET_UP: ${{ secrets.MAVEN_CENTRAL_USERNAME != '' }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           case $SDK in
             typescript) url="https://registry.npmjs.org/@roamify%2fsdk/$VERSION" ;;
@@ -213,12 +254,15 @@ jobs:
             dotnet)     url="https://api.nuget.org/v3-flatcontainer/roamify/$VERSION/roamify.$VERSION.nupkg" ;;
             dart)       url="https://pub.dev/api/packages/roamify/versions/$VERSION" ;;
             ruby)       url="https://rubygems.org/api/v2/rubygems/roamify/versions/$VERSION.json" ;;
-            go)         url="the tag $TAG" ;; # the tag is the release
+            go)         url="the tag $TAG" ;; # the tag is the release, and the anchor job pushed it
             php)        url=https://github.com/RoamifyHQ/roamify-php.git ;; # Packagist reads its tags
           esac
           if [ "$SDK" = go ]; then
-            code=404
-            if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then code=200; fi
+            if [ "$(git rev-parse -q --verify "refs/tags/$TAG^{commit}")" != "$SHA" ]; then
+              echo "::error::$TAG is not on $SHA. The anchor job sets it."
+              exit 1
+            fi
+            code=200
           elif [ "$SDK" = php ]; then
             rc=0
             git ls-remote --exit-code --tags "$url" "refs/tags/v$VERSION" > /dev/null || rc=$?
@@ -241,10 +285,16 @@ jobs:
             *) echo "::error::Could not tell whether $VERSION is published: $code from $url"; exit 1 ;;
           esac
           # npm shows a staged version only once it is approved, and the short-lived token of trusted
-          # publishing may not list staged versions. The tag is pushed right after the staging, so a
-          # tag without the version on npm means an earlier run staged it.
-          if [ $action = publish ] && [ "$SDK" = typescript ] && git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
-            action=staged
+          # publishing may not list staged versions. So the run that stages a version records it as
+          # the commit status $STAGED on the release commit, and later runs read it here. The newest
+          # status counts: PUBLISHING.md says how to take the mark back.
+          if [ $action = publish ] && [ "$SDK" = typescript ]; then
+            newest="[.statuses[] | select(.context == \"$STAGED\")][0].state // \"none\""
+            if ! mark=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status?per_page=100" --jq "$newest"); then
+              echo "::error::Could not read the commit statuses of $SHA, so cannot tell whether npm has staged $VERSION."
+              exit 1
+            fi
+            if [ "$mark" = success ]; then action=staged; fi
           fi
           if [ $action = publish ] && [ "$SDK" = java ] && [ "$MAVEN_SET_UP" != true ]; then
             action=skip
@@ -263,14 +313,23 @@ jobs:
           node-version: "22"
           registry-url: https://registry.npmjs.org
       - if: matrix.sdk == 'typescript' && steps.plan.outputs.action == 'publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           npm install -g npm@latest
           npm ci
           npm run build
           if ! npm stage publish --provenance --access public; then
-            echo "::error::npm did not stage $VERSION. If it says that the version exists already, an earlier run staged it and stopped before it could push $TAG: approve the version under Staged Packages on npmjs.com, then run the release again."
+            echo "::error::npm did not stage $VERSION. If it says that the version exists already, an earlier run staged it and could not record that: approve the version under Staged Packages on npmjs.com, then run the release again."
             exit 1
           fi
+          # Record the staging (see "Ask the registry"), so that a later run does not stage it again.
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          for attempt in 1 2 3; do
+            if gh api --silent --method POST "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=success -f context="$STAGED" -f description="$VERSION is staged on npm" -f target_url="$run"; then exit 0; fi
+            sleep 10
+          done
+          echo "::warning::npm staged $VERSION, but the commit status $STAGED could not be set. Until the version is approved on npmjs.com, another run of this version fails at npm."
 
       # ---- Python: PyPI (trusted publishing, no token) ---------------------
       - if: matrix.sdk == 'python' && steps.plan.outputs.action == 'publish'
@@ -373,29 +432,8 @@ jobs:
         env:
           PHP_SPLIT_TOKEN: ${{ secrets.PHP_SPLIT_TOKEN }}
 
-      # ---- Every SDK: tag the release in this repository -------------------
-      # For Go the tag is the release, and Dart publishes from it (below).
-      - name: Tag the release
-        if: steps.plan.outputs.action != 'skip'
-        working-directory: .
-        run: |
-          if have=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}"); then
-            if [ "$have" != "$SHA" ]; then
-              echo "::error::$TAG points at $have, not at $SHA."
-              exit 1
-            fi
-            echo "$TAG is there already."
-          else
-            # The registry has the version by now, so try hard to record it.
-            for attempt in 1 2 3; do
-              if git push origin "$SHA:refs/tags/$TAG"; then exit 0; fi
-              sleep 10
-            done
-            echo "::error::Could not push $TAG."
-            exit 1
-          fi
-
-      # ---- Go: ask the module proxy to fetch the tag, so pkg.go.dev shows it now --
+      # ---- Go: the tag is the release -------------------------------------
+      # Ask the module proxy to fetch the tag, so pkg.go.dev shows it now.
       - if: matrix.sdk == 'go'
         run: |
           url="https://proxy.golang.org/github.com/!roamify!h!q/roamify-sdks/sdks/go/@v/v$VERSION.info"
@@ -407,8 +445,8 @@ jobs:
 
       # ---- Dart: pub.dev ---------------------------------------------------
       # pub.dev takes a publish from GitHub Actions only from a run whose ref is a tag matching the
-      # package's tag pattern (sdks/dart/v{{version}}), so release-dart.yml runs on the tag pushed
-      # above. This step starts it and waits for its result.
+      # package's tag pattern (sdks/dart/v{{version}}), so release-dart.yml runs on the tag that the
+      # anchor job pushed. This step starts it and waits for its result.
       - if: matrix.sdk == 'dart' && steps.plan.outputs.action == 'publish'
         working-directory: .
         env:
@@ -417,7 +455,6 @@ jobs:
         run: |
           runs='[.[].databaseId]'
           before=$(gh run list --workflow release-dart.yml --limit 20 --json databaseId --jq "$runs")
-          # The tag was pushed a moment ago; give GitHub a few tries to see it.
           for attempt in 1 2 3; do
             if gh workflow run release-dart.yml --ref "$TAG"; then break; fi
             if [ $attempt = 3 ]; then exit 1; fi
@@ -459,6 +496,7 @@ jobs:
           esac
           if [ "$STATUS" != success ]; then result="**failed**: see the log of the job publish $SDK"
           elif [ "$ACTION" = skip ]; then result="skipped: $where is not set up yet (PUBLISHING.md)"
+          elif [ "$SDK" = go ]; then result="released by its tag $TAG: $url"
           elif [ "$ACTION" = done ]; then result="was on $where already: $url"
           elif [ "$SDK" = typescript ]; then result="staged on npm: it goes live at $url once a maintainer approves it under Staged Packages on npmjs.com (two-factor)"
           else result="published to $where: $url"; fi

@@ -8,15 +8,15 @@
 #    "## Unreleased" CHANGELOG heading into "## 0.2.0 (<date>)".
 # 2. Commits "Release 0.2.0" and pushes it to main.
 # 3. Starts the Release workflow (.github/workflows/release.yml) for exactly that commit and follows
-#    it. The workflow tests every SDK on the commit, then puts each one on its registry and tags it
-#    sdks/<sdk>/v0.2.0.
+#    it. The workflow tests every SDK on the commit, then tags the commit (release/v0.2.0 and
+#    sdks/<sdk>/v0.2.0 for each SDK) and puts each SDK on its registry.
 # 4. npm only stages the TypeScript SDK. It goes live once a maintainer approves it under Staged
 #    Packages on npmjs.com (two-factor); the script ends with that reminder while it is pending.
 #
 # If a release stops half way (a registry was down, a token expired), fix the cause and run the same
 # command again: main already carries the version, so it only starts the workflow again, which skips
 # every package its registry already has and releases the commit of the first run (the workflow tags
-# it release/v0.2.0 before it publishes anything).
+# it before it publishes anything).
 #
 # Needs git, python3 and the GitHub CLI, logged in (gh auth login) as someone who may push to main.
 set -euo pipefail

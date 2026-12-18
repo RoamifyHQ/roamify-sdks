@@ -15,8 +15,9 @@ scripts/release.sh 0.2.0
    push to `main`.
 3. It starts the **Release** workflow (`.github/workflows/release.yml`) for exactly that commit and
    follows it to the end. The workflow runs every SDK's CI workflow on the commit. Only when all of
-   them pass does it tag the commit `release/v0.2.0`, put each SDK on its registry and tag the commit
-   `sdks/<sdk>/v0.2.0` for it. The run's summary lists every package with a link.
+   them pass does it tag the commit (`release/v0.2.0`, and `sdks/<sdk>/v0.2.0` for each SDK, all in
+   one push) and then put each SDK on its registry. The run's summary lists every package with a
+   link.
 4. npm only stages the TypeScript SDK. A maintainer approves it under Staged Packages on npmjs.com,
    with two-factor, and only then is it on npm. While it waits, the script ends with this reminder.
 
@@ -37,18 +38,37 @@ If a test fails, nothing is published. Fix `main` and run the same command again
 If a registry fails (an outage, an expired token), fix the cause and run the same command again.
 `main` already carries the version, so the command only starts the workflow, which asks each
 registry whether it already has the version and publishes only the missing packages. Every SDK of a
-version is built from the same commit: the tag `release/v0.2.0`, set before anything is published,
-names it, and every later run of the version releases that commit, whatever has reached `main`
-since. So when the fix needs a code change, release the next version (`0.2.1`) instead. For a
-passing hiccup, "Re-run failed jobs" on the run works too.
+version is built from the same commit: the tags of the version, set before anything is published,
+name it, and every later run of the version releases that commit, whatever has reached `main`
+since. So when the fix needs a change in an SDK, release the next version (`0.2.1`) instead. A fix
+to `release.yml` itself does reach a later run of the same version: merge it into `main` and run
+the command again. (`release-dart.yml` is the exception. It runs from the tag, so a fix to it needs
+the next version.) For a passing hiccup, "Re-run failed jobs" on the run works too.
 
-npm shows a staged version only after its approval, so the workflow takes the tag
-`sdks/typescript/v0.2.0` without the version on npm to mean "staged, waiting for approval" and does
-not stage it again. If that staged version is gone without being approved, delete the tag (an admin can) and run the
-command again to stage it anew. The workflow cannot ask npm what is staged (the short-lived token of
-trusted publishing may not list it). So if a run staged the version but stopped before it pushed the
-tag, the next run fails at npm, which refuses a version that is staged already: approve the staged
-version on npmjs.com, then run the command again.
+The tags say which commit is version `0.2.0`, not that a registry has it: the registries
+themselves answer that. The workflow pushes all nine tags at once, before it publishes, because
+GitHub lets a workflow tag a commit only while the workflow files of that commit are the ones on
+`main`. That holds when the release starts, as the command has just pushed the commit to `main`. If
+a workflow file changes on `main` in the minutes the tests take, GitHub refuses the tags and the
+run stops with nothing published. Its summary then gives the `git push` command with which an admin
+sets the tags by hand; after that, run the command again. Releasing the next version works too.
+
+npm shows a staged version only after its approval, and the workflow cannot ask npm what is staged
+(the short-lived token of trusted publishing may not list it). So the run that stages a version
+sets the commit status `release/npm-staged` on the release commit, and a later run that finds it
+does not stage the version again. Two cases need a hand:
+
+- The staged version is gone without being approved (rejected or expired). Take the mark back,
+  then run the command again to stage it anew:
+
+  ```bash
+  gh api repos/RoamifyHQ/roamify-sdks/statuses/$(git rev-parse 'release/v0.2.0^{commit}') \
+    -f context=release/npm-staged -f state=failure -f description="The staged version is gone"
+  ```
+
+- A run staged the version but could not set the status (it warns about that). The next run then
+  fails at npm, which refuses a version that is staged already: approve the staged version on
+  npmjs.com, then run the command again.
 
 A `v0.2.0` tag in RoamifyHQ/roamify-php counts as published only when it holds `sdks/php` of the
 release commit; any other content stops the PHP job.
@@ -74,10 +94,10 @@ environment). The trusted publishers below name the workflow file `release.yml` 
 | Dart | pub.dev | `roamify` | pub.dev takes the first version of a package only from a person, so 0.1.0 was published by hand (`dart pub publish` in `sdks/dart`). For later versions, an uploader opens the package's Admin tab on pub.dev, enables automated publishing from GitHub Actions with repository `RoamifyHQ/roamify-sdks` and tag pattern `sdks/dart/v{{version}}`, allows `workflow_dispatch` events, and requires the environment `release`. No token is stored. |
 
 How Dart is published: pub.dev accepts a publish from GitHub Actions only from a run whose ref is a
-tag matching the tag pattern. So the Release workflow pushes `sdks/dart/v<version>`, starts
-`.github/workflows/release-dart.yml` on that tag, and waits for its result. That workflow publishes
-only the commit that the Release workflow tagged `release/v<version>`, and only when it is on `main`
-and carries the version.
+tag matching the tag pattern. So the Release workflow starts `.github/workflows/release-dart.yml`
+on the tag `sdks/dart/v<version>`, which it has pushed with the other tags, and waits for its
+result. That workflow publishes only the commit that the Release workflow tagged
+`release/v<version>`, and only when it is on `main` and carries the version.
 
 Two repository settings guard the release:
 
@@ -89,7 +109,9 @@ Two repository settings guard the release:
   creates them with its own token, and GitHub cannot exempt that token from a ruleset. The checks in
   the workflows cover a tag made by hand: both release only a commit on `main` that carries the
   version, and Dart only the commit tagged `release/v<version>`. Go is the exception: its tag is
-  the release, so a `sdks/go/v*` tag made by hand is a Go version at once.
+  the release, so a `sdks/go/v*` tag made by hand is a Go version at once. Likewise anyone with
+  write access can set the `release/npm-staged` status; that can only make a run skip the staging
+  on npm or try it again, never publish anything.
 
 The Go module proxy caches every version for good, and npm, PyPI, RubyGems, NuGet, Maven Central and
 pub.dev do not let a version be uploaded twice. A published version cannot be replaced, only
