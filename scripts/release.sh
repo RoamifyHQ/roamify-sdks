@@ -13,10 +13,13 @@
 # 4. npm only stages the TypeScript SDK. It goes live once a maintainer approves it under Staged
 #    Packages on npmjs.com (two-factor); the script ends with that reminder while it is pending.
 #
-# If a release stops half way (a registry was down, a token expired), fix the cause and run the same
-# command again: main already carries the version, so it only starts the workflow again, which skips
-# every package its registry already has and releases the commit of the first run (the workflow tags
-# it before it publishes anything).
+# If a release stops, fix the cause and run the same command again: main already carries the
+# version, so it only starts the workflow again. What that run releases depends on how far the
+# first one got, because the workflow tags the commit before it publishes anything:
+# - Tags set (a registry was down, a token expired): the run finishes the version on the tagged
+#   commit, whatever has reached main since, and skips every package its registry already has.
+# - No tag set (a test failed, or GitHub refused the tags): nothing is published yet, and the run
+#   releases main as it is now. The script says which of the two it is before it starts.
 #
 # Needs git, python3 and the GitHub CLI, logged in (gh auth login) as someone who may push to main.
 set -euo pipefail
@@ -45,7 +48,16 @@ git fetch --quiet origin main
 fields=(--field version="$version")
 current=$(python3 scripts/version.py show)
 if [ "$current" = "$version" ]; then
-  echo "main already carries $version: starting the Release workflow again (it skips what is already published)."
+  # The tags of the version name the commit that a first run chose. Without any, no run got as far
+  # as publishing, and this one chooses: main as it is now, pinned as on a first release.
+  tagged=$(git ls-remote --tags origin "refs/tags/release/v$version" "refs/tags/sdks/*/v$version") \
+    || die "could not read the tags of $version from origin"
+  if [ -n "$tagged" ]; then
+    echo "main already carries $version, and the version is tagged: starting the Release workflow again to finish it on the tagged commit (it skips what is already published)."
+  else
+    echo "main already carries $version, and nothing of it is tagged or published yet: releasing main as it is now ($(git rev-parse --short HEAD))."
+    fields+=(--field commit="$(git rev-parse HEAD)")
+  fi
 else
   # Until the commit exists, any way out (an answer other than yes, an error, Ctrl-C) puts the
   # files back as they were. The tree was clean, so this undoes only the version change.

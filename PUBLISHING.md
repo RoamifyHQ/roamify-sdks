@@ -33,7 +33,8 @@ asks, so you can still stop and write the notes.
 
 ## When a release stops half way
 
-If a test fails, nothing is published. Fix `main` and run the same command again.
+If a test fails, nothing is published and no tag is set. Fix `main` and run the same command again:
+it releases `main` as it is then.
 
 If a registry fails (an outage, an expired token), fix the cause and run the same command again.
 `main` already carries the version, so the command only starts the workflow, which asks each
@@ -50,8 +51,10 @@ themselves answer that. The workflow pushes all nine tags at once, before it pub
 GitHub lets a workflow tag a commit only while the workflow files of that commit are the ones on
 `main`. That holds when the release starts, as the command has just pushed the commit to `main`. If
 a workflow file changes on `main` in the minutes the tests take, GitHub refuses the tags and the
-run stops with nothing published. Its summary then gives the `git push` command with which an admin
-sets the tags by hand; after that, run the command again. Releasing the next version works too.
+run stops with nothing published. Run the command again then. As with a failed test, no tag is set,
+so the new run releases `main` as it is now, with whatever has reached it since; the command says
+so before it starts. To release exactly the first commit instead, an admin first sets the tags by
+hand, with the `git push` command that the failed run's summary gives.
 
 npm shows a staged version only after its approval, and the workflow cannot ask npm what is staged
 (the short-lived token of trusted publishing may not list it). So the run that stages a version

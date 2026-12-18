@@ -166,11 +166,11 @@ jobs:
           fetch-depth: 0
       - name: Tag the commit
         run: |
-          tags="release/v$VERSION"
-          for sdk in $SDKS; do tags="$tags sdks/$sdk/v$VERSION"; done
+          tags=("release/v$VERSION")
+          for sdk in $SDKS; do tags+=("sdks/$sdk/v$VERSION"); done
           find_missing() { # the tags still to push; stops when one is on another commit
             missing=()
-            for tag in $tags; do
+            for tag in "${tags[@]}"; do
               if have=$(git rev-parse -q --verify "refs/tags/$tag^{commit}"); then
                 if [ "$have" != "$SHA" ]; then
                   echo "::error::$tag points at $have, not at $SHA."
@@ -204,7 +204,14 @@ jobs:
           if grep -q "$refused" "$log"; then
             echo "::error::GitHub refused the tags of $VERSION, because the workflow files of $SHA are not the ones on main now. Nothing is published yet. The run's summary says what to do."
             {
-              echo "**Not released.** GitHub lets a workflow tag a commit only while the workflow files of that commit are the ones on \`main\`, and they have changed since \`$SHA\`. Nothing is published yet. Either release the next version, or an admin pushes the tags by hand and runs the release of $VERSION again:"
+              echo "**Not released.** GitHub lets a workflow tag a commit only while the workflow files of that commit are the ones on \`main\`, and they have changed since \`$SHA\`. Nothing is published yet."
+              echo
+              # With no tag set, another run is free to choose its commit, and takes main.
+              if [ ${#missing[@]} = ${#tags[@]} ]; then
+                echo "Run \`scripts/release.sh $VERSION\` again: as no tag of $VERSION is set, it releases \`main\` as it is now, with whatever has reached it since \`$SHA\`. To release exactly \`$SHA\` instead, an admin pushes the tags by hand first:"
+              else
+                echo "Some tags of $VERSION are set already, so the version stays on \`$SHA\`. An admin pushes the other tags by hand; then run \`scripts/release.sh $VERSION\` again:"
+              fi
               echo
               echo '```bash'
               echo "git fetch origin && git push --atomic origin ${missing[*]}"
